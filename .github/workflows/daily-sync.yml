@@ -1,1 +1,75 @@
+name: Daily sync — camera listings
+
+on:
+  schedule:
+    # 01:30 UTC = 09:30 Asia/Taipei (UTC+8)
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+    # 手動同步：Actions 頁 > Run workflow，可選回填天數。
+    # 7 天是日常；新加產品／新平台想一次補歷史，選 30 或 180。
+    inputs:
+      days:
+        description: '回填天數（7=日常，30=補一個月，180=補半年）'
+        required: true
+        default: '7'
+        type: choice
+        options: ['7', '30', '180']
+      dry_run:
+        description: '只試跑、不寫檔'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+# 同類 GitHub 監控專案的通用做法：同一時間只跑一個同步，避免兩個 run
+# 同時寫 data/listings.json 互相覆蓋；舊的 run 直接取消，不排隊等。
+concurrency:
+  group: camera-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run scraper
+        run: |
+          DAYS="${{ inputs.days || '7' }}"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 scripts/scraper.py --days "$DAYS" --dry-run
+          else
+            python3 scripts/scraper.py --days "$DAYS"
+          fi
+
+      - name: Notify Telegram (good price / price drop)
+        # 沒設 Secrets 時 notify.py 會直接跳過、exit 0，不會讓整個同步失敗。
+        # Token 絕不寫進程式碼，只從 Secrets 讀。
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 scripts/notify.py
+
+      - name: Commit data if changed
+        run: |
+          git config user.name "camera-monitor-bot"
+          git config user.email "camera-monitor-bot@users.noreply.github.com"
+          # 價格歷史是 append-only，統計與同步日誌一起 commit，缺一不可；
+          # notified.json 是去重紀錄，一定要一起 commit，否則下次會重複推播。
+          git add data/listings.json data/stats.json data/price-history.json data/sync-log.json data/notified.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: sync listings $(date -u +%Y-%m-%d) days=${{ inputs.days || '7' }}"
+            git push
+          fi
 
