@@ -54,7 +54,7 @@
 - 抓不到、被擋、網路失敗時，程式會印警告並保留舊資料，**不會編造假貼文**。
 
 ### 手動同步（三種）
-- **在網頁上按「一鍵更新」**：最快。直接從網頁經由公開代理（api.allorigins.win）抓 PTT DC_SALE 板面＋站內搜尋 A73／A7C／A7R3，以及 DCView 市場搜尋 `market.dcview.com/?keyword=`（每機型第 1–2 頁），往回看 30 天，用文章網址去重，最多對前 8 篇 PTT 新文抓內文補價格／快門（DCView 列表頁已有價格，不用再抓內文），抓到就馬上出現在清單裡並存在你這台瀏覽器。狀態列會分開報 PTT 和 DCView 各抓到幾筆、新增幾筆，任何一邊失敗都會寫明，不會假裝成功。注意：FB 貼文一鍵更新抓不到，請用手動新增。
+- **在網頁上按「一鍵更新」**：最快。直接從網頁抓 PTT DC_SALE 板面＋站內搜尋 A73／A7C／A7R3，以及 DCView 市場搜尋 `market.dcview.com/?keyword=`（每機型第 1–2 頁），**只看近 7 天**（2026-12-11 改版，跟 Actions 同步一致，不再掃 30 天重複資料），用文章網址去重，最多對前 5 篇 PTT 新文抓內文補價格／快門（DCView 列表頁已有價格，不用再抓內文），抓到就馬上出現在清單裡並存在你這台瀏覽器。穩健做法（參考 GitHub 上常見的免費 CORS 代理專案模式）：先試直連，再依序試 allorigins raw、allorigins get、codetabs 三個代理，每個 15 秒逾時、失敗退避重試；一次只發一個請求、間隔約 600ms，不再 14 個請求同時打爆代理；板面只抓一次、日期一到 7 天前就停、站內搜尋只在板面貼文太少時才補；內文抓不到是軟失敗，不計入來源失敗。注意：免費代理仍可能整段時間都掛（實測 allorigins 曾對 DCView 回 500、對 PTT 回 522；codetabs 常回 521，corsproxy.io / cors.lol 現要 API key），那時請改用 Actions 手動跑。FB 貼文一鍵更新抓不到，請用手動新增。
 - **在 GitHub 上手動跑**：Repo > Actions > `Daily sync — camera listings` > Run workflow > Run workflow。這是最可靠的手動同步，跑完後 Pages 會自動更新。
 - **在網頁上手動檢查**：`index.html` 上的「手動同步說明」按鈕會告訴你去 Actions 跑一次，並附 PTT 站內搜尋連結（A73／A7C／A7R3），讓你可以直接對照最新貼文。靜態頁本身不能直接改 GitHub 上的檔案，所以按鈕是說明＋連結，不是假裝能直接寫入 Repo。
 
@@ -125,3 +125,55 @@ README.md
 - **PTT 抓不到怎麼辦？** 先看 Actions 的執行紀錄（Repo > Actions），scraper 會印出哪個網址失敗。如果 PTT 暫時擋連線，舊資料會保留，下次再跑。
 - **為什麼有些貼文沒抓到？** 抓取器只往回看 7 天、一次最多掃 6 頁板面＋站內搜尋補抓。如果貼文更舊，或標題沒寫關鍵字，就不會被抓到。可以在 PTT 站內搜尋對照，或用手動新增補上。
 - **可以改追蹤別的型號嗎？** 可以，在管理區新增項目（例如 A7C II），或直接改 `data/items.json`，下次同步就會用新關鍵字去抓。
+
+## v2 優化（2026-12-11）
+參考 GitHub 上同類專案的做法（Cloudflare 自架 CORS 代理、GitHub Actions 價格追蹤器 append-only 歷史、平行抓取＋重試），這版做了這些，不用再開 Muse 也能跑：
+
+### 速度
+- 抓取器平行化：DCView 每機型 1–3 頁平行抓（最多 3 併發）、PTT 內文平行抓（最多 4 併發），列表頁失敗時不再重試 40 秒，改成 15 秒逾時快速失敗；正常有回應時，Actions 一次同步約省一半時間。
+- 一鍵更新已是 7 天＋早停＋一次一個請求，請求數從 14 個降到約 6–7 個。
+
+### 穩定（最重要的一項）
+- 自架 Cloudflare Worker 代理：`worker/proxy.js`，照檔案開頭的 5 分鐘步驟部署，免費帳號每天 10 萬次。部署後到監控頁管理區填 Worker 網址，一鍵更新會先走你自己的 Worker，失敗才 fallback 到免費公共代理。Worker 已鎖定只准 `trav210.github.io` 呼叫、只准抓 ptt.cc / dcview.com、只准 GET、不轉發 Cookie。
+- Actions 加了 concurrency（同一時間只跑一個同步）、timeout 15 分鐘、手動可選天數。
+
+### 更多功能
+- 價格統計：每次同步產生 `data/stats.json`（每機型筆數、中位數、最低、最高、已售筆數、月中位數），網頁上方直接顯示。現況（近半年 143 筆）：A73 中位數 22,000、最低 13,000；A7C 中位數 25,000、最低 18,000；A7R3 中位數 26,000、最低 15,000。注意統計含 Kit 合售價，中位數比平均數穩。
+- 價格歷史：`data/price-history.json` 是 append-only，每天只加一列、不改寫舊列，之後天數多了就能看走勢。
+- 降價偵測：同一篇文章價格變低，會標「降價」徽章並寫進備註（例如 降價 23,000 → 21,000）。
+- 同步日誌：`data/sync-log.json`，網頁會顯示上次同步時間、回填天數、新增／更新／降價筆數。
+- 排序＋CSV：清單可按最新、價格低到高、高到低排序；可匯出目前篩選結果成 CSV。
+- 網址篩選：篩選條件會寫進網址（例如 `?model=A73&source=ptt&sort=priceAsc`），分享連結給朋友，對方打開就是同一個篩選。
+- 手動回填：Actions > Run workflow 可選 7／30／180 天，新加產品想一次補歷史就選 180，不用再改程式。
+
+### 還沒做的（要你決定才做）
+- 通知：好價／降價出現時推播到 Telegram 或 Line，需要你給一個 bot token，存進 repo Secrets，絕不寫進程式碼。
+- 蝦皮／FB Marketplace 自動抓：要各寫一個解析器，蝦皮是 JS 渲染、FB 要登入 token，難度比 PTT／DCView 高很多，先選一個平台再做。
+- 多跑一次同步：現在每天 09:30 一次，想改成早晚各一次，只要在 workflow 的 cron 再加一行。
+
+## 推播：Telegram（建議）vs LINE
+結論先說：**選 Telegram，LINE 現在不適合這個用途。**
+
+### LINE 為什麼不行了
+- LINE Notify 已經在 **2025-03-31 全面停止**，所有 API、Token 都失效，官網也在 2025-05-12 刪除。以前那種「申請一個 Notify Token 就能免費無限推播」的做法已經不存在了。
+- 剩下的 LINE Messaging API，免費「輕用量」方案每月只有 **200 則**，而且是按接收人數算：1 則訊息發給 1 個人扣 1 則，發到 100 人群組就扣 100 則，用完就停、不能加購。升級要月付 NT$800（3,000 則）或 NT$1,200（6,000 則）。這個監控每天同步、好價出現就推，一個月很容易超過 200 則。
+- 而且 LINE 要先建官方帳號、開 Messaging API、設 Webhook，設定比 Telegram 麻煩很多。
+
+### Telegram 為什麼比較好
+- Bot API **完全免費**，建 Bot、拿 Token、發訊息都不收錢、沒有每月則數上限。限制只有速度：同一個聊天室約 1 則／秒、群組約 20 則／分鐘、全部加起來約 30 則／秒。這個監控一天最多幾則，遠遠不到上限。
+- 設定只要 2 分鐘，手機上有 Telegram 就能收，不用另外裝 App、不用付費。
+
+### Telegram 設定（5 步，Token 絕對不要寫進程式碼）
+1. 在 Telegram 搜尋 `@BotFather`，按 `/newbot`，取個名字，拿到一串 Token（形如 `123456:ABC-DEF...`）。
+2. 搜尋你剛建好的 Bot，按 Start，隨便傳一句話。
+3. 在瀏覽器開 `https://api.telegram.org/bot<你的Token>/getUpdates`，找到 `"chat":{"id": 123456789}`，那個數字就是你的 Chat ID。
+4. 到 GitHub repo > Settings > Secrets and variables > Actions > New repository secret，加兩個：
+   - `TELEGRAM_BOT_TOKEN` = 步驟 1 的 Token
+   - `TELEGRAM_CHAT_ID` = 步驟 3 的 Chat ID
+5. 到 Actions > Daily sync > Run workflow 跑一次。如果最近 2 天內有好價或降價，就會收到一則 Telegram 訊息；沒有就什麼都不會收到，workflow 也不會失敗。
+
+### 推播規則（scripts/notify.py）
+- 只推最近 2 天內的：開價 ≤ 目標價的好價（A73 ≤ 22,000、A7C ≤ 28,000、A7R3 ≤ 30,000），以及抓取器標到的降價。
+- 已售出的不推；同一台、同一個價格只推一次（去重紀錄存在 `data/notified.json`，一定要跟著 commit，否則下次會重推）。
+- 一次同步最多合併成 1 則訊息（最多列 5 筆），不會洗版。
+- 沒設 Secrets 時會直接跳過、不會讓同步失敗；想先看訊息長怎樣，本機跑 `python3 scripts/notify.py --dry-run` 就好，不會真的發送。

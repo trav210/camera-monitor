@@ -40,6 +40,11 @@
   .row > * { flex:1; min-width:120px; }
   .warn { background:#fff8e1; border:1px solid #ffe082; border-radius:8px; padding:12px; font-size:14px; }
   .ok { background:#e6f4ea; border:1px solid #a8d5b5; border-radius:8px; padding:12px; font-size:14px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  @media (max-width:700px){ .stats{grid-template-columns:1fr;} }
+  .stat { background:#f6f7f9; border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+  .stat b { font-size:18px; }
+  .badge.drop { background:#fff1f0; color:#b42318; border:1px solid #f5c6c0; font-weight:700; }
 </style>
 </head>
 <body>
@@ -82,13 +87,24 @@
     <a href="https://www.facebook.com/groups/748048075838626" target="_blank" rel="noopener">FB 社團 2</a>
   </div>
 
+  <div class="card" id="statsCard" style="display:none;">
+    <h2 style="margin-top:0;">價格概況 <span class="muted" style="font-weight:400; font-size:13px;">（含 Kit 合售價，中位數較不受極端價影響）</span></h2>
+    <div class="stats" id="statsGrid"></div>
+    <div id="trendLine" class="muted" style="margin-top:8px;"></div>
+    <div id="syncLine" class="muted" style="margin-top:4px;"></div>
+  </div>
+
   <div class="card">
     <h2 style="margin-top:0;">刊登清單</h2>
     <div class="row" style="align-items:center;">
       <button class="primary" id="btnOneClick" type="button" style="font-size:18px; padding:14px 22px; flex:2;">一鍵更新</button>
       <a href="https://github.com/trav210/camera-monitor/actions" target="_blank" rel="noopener"><button type="button">到 GitHub Actions 手動跑一次</button></a>
     </div>
-    <p class="muted">一鍵更新會直接從這個網頁去抓 PTT DC_SALE 與 DCView 二手市場最新貼文（不用等每日同步、不用先灌資料），抓到就馬上出現在下面，也會存在這台瀏覽器裡。抓不到時會老實告訴你失敗原因，不會假裝成功。</p>
+    <div class="row" style="align-items:center;">
+      <div><label>排序</label><select id="fSort"><option value="date">最新在前</option><option value="priceAsc">價格低到高</option><option value="priceDesc">價格高到低</option></select></div>
+      <div><button id="btnExportCsv" type="button">匯出目前篩選 CSV</button></div>
+    </div>
+    <p class="muted">一鍵更新會直接從這個網頁去抓 PTT DC_SALE 與 DCView 二手市場近 7 天的新貼文（不用等每日同步、不用先灌資料），抓到就馬上出現在下面，也會存在這台瀏覽器裡。抓不到時會老實告訴你失敗原因，不會假裝成功。7 天是刻意選的：跟 GitHub Actions 每日同步一樣，只補最近一週，不會每次都把 30 天的重複資料再爬一遍。</p>
     <div id="oneClickStatus" class="muted" style="margin:8px 0;"></div>
     <div id="listWrap"><p class="muted">讀取 data/listings.json 中…</p></div>
   </div>
@@ -148,17 +164,22 @@
       </div>
       <p class="muted">匯出檔包含 items、sources 和手動新增的刊登。匯入後會覆蓋本機的設定。</p>
 
+      <h3>自架代理（可選，最穩的一鍵更新方式）</h3>
+      <div class="row"><input type="url" id="proxyInput" placeholder="例如 https://camera-proxy.xxx.workers.dev"><button id="btnSetProxy" type="button">儲存代理網址</button></div>
+      <p class="muted">部署方式見 repo 的 <code>worker/proxy.js</code>：到 Cloudflare Workers 貼上那段程式碼、部署後把網址貼在這裡。設好之後一鍵更新會先走你自己的 Worker，失敗才 fallback 到免費公共代理。不設也可以用，只是免費代理比較不穩。</p>
+
       <h3>管理區密碼設定</h3>
       <div class="row"><input type="password" id="newPw" placeholder="新密碼（留空＝取消密碼）"><button id="btnSetPw" type="button">設定／取消密碼</button></div>
       <button class="danger" id="btnResetLocal" type="button">清除本機管理區修改（回到 Repo 原始設定）</button>
     </div>
   </details>
 
-  <p class="muted">獨立版說明：每日同步由 GitHub Actions 執行，與 Muse 無關。FB 自動抓取目前不支援（403），請用連結＋手動新增。詳見 README.md。</p>
+  <p class="muted">獨立版說明：每日同步由 GitHub Actions 執行，與 Muse 無關。FB 自動抓取目前不支援（403），請用連結＋手動新增。好價／降價推播用 Telegram（需在 repo Secrets 設定 TELEGRAM_BOT_TOKEN 與 TELEGRAM_CHAT_ID，詳見 README「推播」一節；LINE Notify 已於 2025-03-31 停用，Messaging API 免費版每月只有 200 則，不建議用）。</p>
 </main>
 
 <script>
-const LS_ITEMS='cammon_items', LS_SOURCES='cammon_sources', LS_MANUAL='cammon_manual', LS_PW='cammon_admin_pw', LS_ONECLICK='cammon_oneclick';
+const LS_ITEMS='cammon_items', LS_SOURCES='cammon_sources', LS_MANUAL='cammon_manual', LS_PW='cammon_admin_pw', LS_ONECLICK='cammon_oneclick', LS_PROXY='cammon_proxy';
+let statsData=null, historyData=[], syncLog=null;
 const DEFAULT_ITEMS=[{"id":"a73","keywords":["A73","A7M3"],"model":"A73","notes":"風景＋人像主力首選。","targetPrice":22000},{"id":"a7c","keywords":["A7C"],"model":"A7C","notes":"一代 A7C。","targetPrice":28000},{"id":"a7r3","keywords":["A7R3","A7RM3"],"model":"A7R3","notes":"風景比重高、常大幅裁切或印大圖時才考慮。","targetPrice":30000}];
 const DEFAULT_SOURCES=[{"id":"ptt","name":"PTT DC_SALE","type":"ptt","url":"https://www.ptt.cc/bbs/DC_SALE/index.html","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":true,"note":""},{"id":"dcview","name":"DCView 二手市場","type":"dcview","url":"https://www.dcview.com","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":true,"note":""},{"id":"fb1","name":"FB 社團 1","type":"facebook","url":"https://www.facebook.com/groups/286832383736219","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":false,"note":"需登入／手動"},{"id":"fb2","name":"FB 社團 2","type":"facebook","url":"https://www.facebook.com/groups/748048075838626","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":false,"note":"需登入／手動"}];
 let items=[], sources=[], listings=[], lastUpdated='', listingsFailed=false;
@@ -186,11 +207,16 @@ async function fetchJsonOrNull(path){
 
 async function loadData(){
   loadLocal();
-  const [it, so, li] = await Promise.all([
+  const [it, so, li, st, hi, sy] = await Promise.all([
     fetchJsonOrNull('data/items.json'),
     fetchJsonOrNull('data/sources.json'),
     fetchJsonOrNull('data/listings.json'),
+    fetchJsonOrNull('data/stats.json'),
+    fetchJsonOrNull('data/price-history.json'),
+    fetchJsonOrNull('data/sync-log.json'),
   ]);
+  statsData = st; historyData = (hi && hi.history) || []; syncLog = sy;
+  applyUrlParams();
   // 頁面不依賴預灌資料：三個檔案任一個讀不到，都用內建預設值／空清單繼續跑，絕不停在「讀取中…」。
   items=(it && it.items && it.items.length)?it.items:DEFAULT_ITEMS;
   sources=(so && so.sources && so.sources.length)?so.sources:DEFAULT_SOURCES;
@@ -198,8 +224,65 @@ async function loadData(){
   else { listings=[]; lastUpdated=''; listingsFailed=true; }
   document.getElementById('lastUpdated').textContent = lastUpdated || '未知';
   document.getElementById('targetLine').textContent = '目標價：' + effItems().map(i=>`${i.model} ≤ ${i.targetPrice.toLocaleString()}`).join('　·　');
-  render(); renderAdmin();
+  render(); renderAdmin(); renderStats();
 }
+
+function renderStats(){
+  const card=document.getElementById('statsCard'); if(!card) return;
+  if(!statsData || !statsData.stats){ card.style.display='none'; return; }
+  card.style.display='block';
+  const st=statsData.stats;
+  document.getElementById('statsGrid').innerHTML = ['A73','A7C','A7R3'].map(m=>{
+    const x=st[m]; if(!x) return '';
+    return `<div class="stat"><b>${m}</b><br>中位數 ${x.median!=null?Number(x.median).toLocaleString():'—'} 元<br><span class="muted">最低 ${x.min!=null?Number(x.min).toLocaleString():'—'} · 共 ${x.count} 筆 · 已售 ${x.sold} 筆</span></div>`;
+  }).join('');
+  // 月中位數走勢：用 stats 的 monthlyMedian，不用額外畫圖套件
+  const months=[...new Set(['A73','A7C','A7R3'].flatMap(m=>Object.keys((st[m]||{}).monthlyMedian||{})))].sort();
+  document.getElementById('trendLine').textContent = months.length
+    ? '月中位數走勢：' + months.map(mo=>`${mo} A73 ${st.A73.monthlyMedian[mo]!=null?Number(st.A73.monthlyMedian[mo]).toLocaleString():'—'} / A7C ${st.A7C.monthlyMedian[mo]!=null?Number(st.A7C.monthlyMedian[mo]).toLocaleString():'—'} / A7R3 ${st.A7R3.monthlyMedian[mo]!=null?Number(st.A7R3.monthlyMedian[mo]).toLocaleString():'—'}`).join('　·　')
+    : '';
+  document.getElementById('syncLine').textContent = syncLog
+    ? `上次同步：${syncLog.lastRun||'未知'}（${syncLog.days||7} 天回填）· 新增 ${syncLog.added||0} 筆 · 更新 ${syncLog.updated||0} 筆 · 降價 ${syncLog.priceDrops||0} 筆 · 總計 ${syncLog.total||''} 筆`
+    : '';
+}
+function applyUrlParams(){
+  try{
+    const q=new URLSearchParams(location.search);
+    const set=(id,v)=>{ if(v!=null && v!==''){ const el=document.getElementById(id); if(el) el.value=v; } };
+    set('fModel', q.get('model')); set('fSource', q.get('source')); set('fStatus', q.get('status')); set('fKeyword', q.get('q')); set('fSort', q.get('sort'));
+  }catch(e){}
+}
+function syncUrlParams(){
+  try{
+    const q=new URLSearchParams();
+    const v=(id,k)=>{ const el=document.getElementById(id); if(el && el.value) q.set(k, el.value); };
+    v('fModel','model'); v('fSource','source'); v('fStatus','status'); v('fKeyword','q'); v('fSort','sort');
+    history.replaceState(null, '', location.pathname + (q.toString()?('?'+q.toString()):''));
+  }catch(e){}
+}
+function currentRows(){
+  const fm=document.getElementById('fModel').value, fs=document.getElementById('fSource').value,
+        fy=document.getElementById('fYear').value, fst=document.getElementById('fStatus').value,
+        kw=document.getElementById('fKeyword').value.trim().toLowerCase();
+  const all=effListings();
+  return all.filter(l=>{
+    if(fm && l.model!==fm) return false;
+    if(fs && l.source!==fs) return false;
+    if(fy && !(l.postedDate||'').startsWith(fy)) return false;
+    if(fst){ const st=(l.status==='available')?'for_sale':l.status; if(st!==fst) return false; }
+    if(kw && !((l.title||'')+' '+(l.notes||'')+' '+(l.location||'')).toLowerCase().includes(kw)) return false;
+    return true;
+  });
+}
+function sortRows(rows){
+  const sort=document.getElementById('fSort') ? document.getElementById('fSort').value : 'date';
+  const arr=rows.slice();
+  if(sort==='priceAsc') arr.sort((a,b)=>(a.price==null?1e12:a.price)-(b.price==null?1e12:b.price));
+  else if(sort==='priceDesc') arr.sort((a,b)=>(b.price==null?-1:b.price)-(a.price==null?-1:a.price));
+  else arr.sort((a,b)=>(b.postedDate||'').localeCompare(a.postedDate||''));
+  return arr;
+}
+
 
 function emptyStateHtml(){
   if(listingsFailed){
@@ -218,18 +301,9 @@ function emptyStateHtml(){
 }
 
 function render(){
-  const fm=document.getElementById('fModel').value, fs=document.getElementById('fSource').value,
-        fy=document.getElementById('fYear').value, fst=document.getElementById('fStatus').value,
-        kw=document.getElementById('fKeyword').value.trim().toLowerCase();
   const all=effListings();
-  const rows=all.filter(l=>{
-    if(fm && l.model!==fm) return false;
-    if(fs && l.source!==fs) return false;
-    if(fy && !(l.postedDate||'').startsWith(fy)) return false;
-    if(fst){ const st=(l.status==='available')?'for_sale':l.status; if(st!==fst) return false; }
-    if(kw && !((l.title||'')+' '+(l.notes||'')+' '+(l.location||'')).toLowerCase().includes(kw)) return false;
-    return true;
-  });
+  const rows=sortRows(currentRows());
+  syncUrlParams();
   document.getElementById('countLine').textContent = `共 ${all.length} 筆，篩選後 ${rows.length} 筆`;
   if(!rows.length){
     document.getElementById('listWrap').innerHTML = all.length ? '<p class="muted">沒有符合條件的刊登。試著放寬篩選，或等下次同步。</p>' : emptyStateHtml();
@@ -239,7 +313,7 @@ function render(){
   document.getElementById('listWrap').innerHTML = '<table><thead><tr><th>刊登</th><th>價格</th><th>日期／來源</th></tr></thead><tbody>' +
     rows.map(l=>{
       const t=targetFor(l.model), good=(l.price!=null && t!=null && l.price<=t);
-      const badges=(good?'<span class="badge good">好價</span>':'')+(isNew(l.postedDate)?'<span class="badge new">新</span>':'')+(l.status==='sold'?'<span class="badge sold">已售出</span>':'<span class="badge sold">在售</span>');
+      const badges=(good?'<span class="badge good">好價</span>':'')+(l.priceDrop?'<span class="badge drop">降價</span>':'')+(isNew(l.postedDate)?'<span class="badge new">新</span>':'')+(l.status==='sold'?'<span class="badge sold">已售出</span>':'<span class="badge sold">在售</span>');
       return `<tr><td data-label="刊登"><b>${esc(l.model)}</b> ${badges}<br><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||'(無標題)')}</a><br><span class="muted">${esc(l.notes||'')}${l.shutter?` · 快門 ${Number(l.shutter).toLocaleString()}`:''}${l.location?` · ${esc(l.location)}`:''}</span></td><td data-label="價格" class="price">${l.price!=null?Number(l.price).toLocaleString():'—'}</td><td data-label="日期／來源">${esc(l.postedDate||'')} <span class="badge src">${esc(l.source||'')}</span></td></tr>`;
     }).join('') + '</tbody></table>';
 }
@@ -261,7 +335,6 @@ function unlockAdmin(){
 }
 
 // ---- 一鍵更新：直接從本頁抓 PTT，不靠 GitHub Actions、不靠預灌資料 ----
-function proxyUrl(url){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url); }
 function stripTags(s){ return s.replace(/<[^>]*>/g, '').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#039;|&#39;/g,"'").trim(); }
 function detectModel(title){
   const t=title.toUpperCase();
@@ -359,12 +432,75 @@ function parseDcviewPage(html){
   }
   return out;
 }
-async function fetchText(url, label, failures){
+// ---- 一鍵更新（穩健版，2026-12-11）：只看近 7 天，跟 Actions 同步一致 ----
+// 參考 GitHub 上常見的免費 CORS 代理做法（allorigins / codetabs 那一類專案的
+// 通用模式：多代理備援＋重試＋退避＋限流），但實測過現在免費代理的現況：
+// codetabs 常回 521、corsproxy.io / cors.lol 現在要 API key、thingproxy 已死，
+// 所以不能只換一個代理就假裝穩了。真正有效的三件事是：
+//   1. 請求量砍半：7 天通常 1–2 頁就涵蓋，舊日期一到就停，不再掃 30 天；
+//   2. 一次只發一個請求、每次間隔約 600ms，不再 14 個請求同時打爆免費代理；
+//   3. 每個網址最多試 3 個代理、每個代理 15 秒逾時，失敗才記一次，不重複記。
+// 即便如此，免費代理仍可能整段時間都掛（實測 allorigins 曾連續對 DCView 回 500、
+// 對 PTT 回 522），那時最穩的仍是 GitHub Actions Run workflow（伺服器直抓，不走代理）。
+const LOOKBACK_DAYS = 7;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+function cutoffStr(days){
+  const d = new Date(); d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+function proxyUrls(url){
+  const enc = encodeURIComponent(url);
+  const list = [];
   try{
-    const r=await fetch(proxyUrl(url));
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return await r.text();
-  }catch(e){ failures.push(label+'（'+e.message+'）'); return null; }
+    const custom = (localStorage.getItem(LS_PROXY) || '').replace(/\/$/, '');
+    if(custom) list.push(custom + '/?url=' + enc);
+  }catch(e){}
+  list.push(
+    'https://api.allorigins.win/raw?url=' + enc,
+    'https://api.allorigins.win/get?url=' + enc, // 回 JSON {contents: "..."}，下面會解開
+    'https://api.codetabs.com/v1/proxy?quest=' + enc,
+  );
+  return list;
+}
+async function fetchViaProxy(proxyUrl, timeoutMs){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try{
+    const r = await fetch(proxyUrl, {signal: ctrl.signal});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    if(proxyUrl.includes('/get?url=')){
+      const j = await r.json();
+      if(!j || !j.contents) throw new Error('empty proxy response');
+      return j.contents;
+    }
+    const text = await r.text();
+    // 代理回的錯誤頁通常很短或帶 nginx 500，直接當失敗，換下一個代理
+    if(text.length < 200 || /500 Internal Server Error|error code: 521/.test(text.slice(0, 500))) throw new Error('proxy error page');
+    return text;
+  } finally { clearTimeout(timer); }
+}
+async function fetchText(url, label, failures, opts){
+  const soft = !!(opts && opts.soft);
+  // 先試一次直連：萬一哪天 PTT/DCView 送出 CORS 標頭，直連最快也最穩；
+  // 瀏覽器擋 CORS 會立刻丟錯，幾乎不花時間，再走代理。
+  try{
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try{
+      const r = await fetch(url, {signal: ctrl.signal});
+      if(r.ok){ const t = await r.text(); if(t.length > 200) return t; }
+    } finally { clearTimeout(timer); }
+  }catch(e){ /* 直連失敗是預期的，改走代理 */ }
+  const proxies = proxyUrls(url);
+  for(let i = 0; i < proxies.length; i++){
+    try{
+      return await fetchViaProxy(proxies[i], 15000);
+    }catch(e){
+      if(i < proxies.length - 1) await sleep(800 * (i + 1)); // 退避：800ms、1600ms
+    }
+  }
+  if(!soft) failures.push(label + '（代理都抓不到）');
+  return null;
 }
 async function oneClickUpdate(){
   const btn=document.getElementById('btnOneClick');
@@ -372,32 +508,42 @@ async function oneClickUpdate(){
   const setStatus=(html)=>{ if(statusEl) statusEl.innerHTML=html; };
   if(btn){ btn.disabled=true; btn.textContent='更新中…'; }
   const failures=[];
+  const cutoff = cutoffStr(LOOKBACK_DAYS);
   try{
-    setStatus('正在抓 PTT DC_SALE 板面與站內搜尋…（經由 allorigins 代理，第一次可能要等 10–20 秒）');
-    const targets=[
-      ['PTT 板面', 'https://www.ptt.cc/bbs/DC_SALE/index.html'],
-      ['PTT 搜尋 A73', 'https://www.ptt.cc/bbs/DC_SALE/search?q=A73'],
-      ['PTT 搜尋 A7C', 'https://www.ptt.cc/bbs/DC_SALE/search?q=A7C'],
-      ['PTT 搜尋 A7R3', 'https://www.ptt.cc/bbs/DC_SALE/search?q=A7R3'],
-    ];
+    setStatus(`正在抓 PTT DC_SALE 近 ${LOOKBACK_DAYS} 天貼文…（一次只發一個請求，慢慢抓比較不會被代理擋）`);
     let candidates=[];
-    for(const [label, url] of targets){
-      const html=await fetchText(url, label, failures);
-      if(html) candidates=candidates.concat(parsePttIndex(html));
+    // PTT 板面只抓一次，翻頁時重用，不像舊版會把 index.html 抓兩次。
+    let boardHtml = await fetchText('https://www.ptt.cc/bbs/DC_SALE/index.html', 'PTT 板面', failures);
+    if(boardHtml) candidates = candidates.concat(parsePttIndex(boardHtml));
+    await sleep(600);
+    // 往前翻頁：只要某頁最舊日期已早於 7 天前就停，不再往下翻。
+    let curHtml = boardHtml, oldestBoard = null;
+    if(boardHtml){
+      const rows = parsePttIndex(boardHtml);
+      oldestBoard = rows.length ? rows[rows.length - 1].postedDate : null;
     }
-    // 再往前翻兩頁板面（上頁連結）
-    let nextHtml=null;
-    for(let page=0; page<2; page++){
-      const html=nextHtml || await fetchText('https://www.ptt.cc/bbs/DC_SALE/index.html', 'PTT 板面', failures);
-      if(!html) break;
-      const prev=html.match(/<a href="(\/bbs\/DC_SALE\/index\d+\.html)">‹ 上頁<\/a>/);
+    for(let page = 0; page < 2 && curHtml && (!oldestBoard || oldestBoard >= cutoff); page++){
+      const prev = curHtml.match(/<a href="(\/bbs\/DC_SALE\/index\d+\.html)">‹ 上頁<\/a>/);
       if(!prev) break;
-      nextHtml=await fetchText('https://www.ptt.cc'+prev[1], 'PTT 板面上一頁', failures);
-      if(!nextHtml) break;
-      candidates=candidates.concat(parsePttIndex(nextHtml));
+      curHtml = await fetchText('https://www.ptt.cc' + prev[1], 'PTT 板面上一頁', failures);
+      if(!curHtml) break;
+      const rows = parsePttIndex(curHtml);
+      candidates = candidates.concat(rows);
+      oldestBoard = rows.length ? rows[rows.length - 1].postedDate : oldestBoard;
+      await sleep(600);
     }
-    // ---- DCView：market.dcview.com/?keyword=，每關鍵字抓第 1、2 頁 ----
-    setStatus('正在抓 DCView 二手市場（A73／A7C／A7R3）…');
+    // 站內搜尋補漏：只在板面掃到的 7 天內貼文太少時才用，省 3 次重請求。
+    const pttInWindow = candidates.filter(c => c.postedDate >= cutoff);
+    if(pttInWindow.length < 5){
+      for(const kw of ['A73', 'A7C', 'A7R3']){
+        setStatus(`PTT 板面 7 天內貼文較少，補抓站內搜尋 ${kw}…`);
+        const html = await fetchText('https://www.ptt.cc/bbs/DC_SALE/search?q=' + kw, 'PTT 搜尋 ' + kw, failures);
+        if(html) candidates = candidates.concat(parsePttIndex(html));
+        await sleep(600);
+      }
+    }
+    // ---- DCView：market.dcview.com/?keyword=，每關鍵字抓第 1、2 頁，舊了就停 ----
+    setStatus(`正在抓 DCView 二手市場近 ${LOOKBACK_DAYS} 天（A73／A7C／A7R3）…`);
     let dcviewCandidates=[], dcviewFailed=0;
     for(const kw of ['A73','A7C','A7R3']){
       for(let page=1; page<=2; page++){
@@ -406,26 +552,26 @@ async function oneClickUpdate(){
         const rows=parseDcviewPage(html);
         dcviewCandidates=dcviewCandidates.concat(rows);
         const oldest=rows.length?rows[rows.length-1].postedDate:null;
-        const cutoff30=new Date(); cutoff30.setDate(cutoff30.getDate()-30);
-        if(oldest && oldest < cutoff30.toISOString().slice(0,10)) break;
+        if(oldest && oldest < cutoff) break;
+        await sleep(600);
       }
     }
     candidates=candidates.concat(dcviewCandidates);
-    // 去重＋只留近 30 天＋尚未在清單裡的
+    // 去重＋只留近 7 天＋尚未在清單裡的：7 天 + 去重，就是不再重複爬 30 天的關鍵。
     const seen=new Set(effListings().map(l=>l.id));
-    const cutoff=new Date(); cutoff.setDate(cutoff.getDate()-30);
-    const cutoffStr=cutoff.toISOString().slice(0,10);
     const fresh=new Map();
-    candidates.forEach(c=>{ if(c.postedDate>=cutoffStr && !seen.has(c.id)) fresh.set(c.id, c); });
+    candidates.forEach(c=>{ if(c.postedDate>=cutoff && !seen.has(c.id)) fresh.set(c.id, c); });
     const freshList=[...fresh.values()].sort((a,b)=>b.postedDate.localeCompare(a.postedDate));
-    // 最多對前 8 篇 PTT 新文抓內文補價格／快門（DCView 列表頁已有價格，不用再抓內文）
+    // 只對最新的 5 篇 PTT 新文抓內文補價格／快門（DCView 列表頁已有價格，不用再抓內文）。
+    // 內文抓不到是「軟失敗」：只留空價格，不計入來源失敗，訊息不再被 14 個失敗洗版。
     let priceOk=0;
-    for(const c of freshList.filter(x=>x.source==='ptt').slice(0,8)){
-      const html=await fetchText(c.url, '原文 '+c.postedDate, failures);
-      if(!html) continue;
+    for(const c of freshList.filter(x=>x.source==='ptt').slice(0,5)){
+      const html=await fetchText(c.url, '原文 '+c.postedDate, failures, {soft:true});
+      if(!html){ await sleep(400); continue; }
       const {price, shutter}=parseArticleBody(html);
       if(price!=null){ c.price=price; priceOk++; c.notes='一鍵更新抓到，價格取自原文【希望價格】。'; }
       if(shutter!=null) c.shutter=shutter;
+      await sleep(400);
     }
     if(freshList.length){
       oneClickListings=freshList.concat(oneClickListings);
@@ -436,7 +582,7 @@ async function oneClickUpdate(){
     const dcFresh=freshList.filter(x=>x.source==='dcview').length;
     const dcStatus=dcviewCandidates.length?`DCView：抓到 ${dcviewCandidates.length} 筆、新增 ${dcFresh} 筆`:(dcviewFailed?`DCView：抓不到（${dcviewFailed} 個來源失敗），這次沒有新增 DCView 貼文`:'DCView：沒有抓到符合的貼文');
     if(!candidates.length && failures.length){
-      setStatus('<span style="color:#b42318; font-weight:700;">一鍵更新失敗：PTT 與 DCView 都抓不到。</span>原因：'+esc(failures.join('、'))+'。清單沒有變動，請稍後再試，或改到 GitHub Actions 手動跑一次。');
+      setStatus('<span style="color:#b42318; font-weight:700;">一鍵更新失敗：PTT 與 DCView 都抓不到。</span>原因：'+esc(failures.join('、'))+'。免費代理目前不穩，請等幾分鐘再按一次，或改到 GitHub Actions 手動跑一次（伺服器直抓，不走代理，最穩）。');
     } else {
       setStatus(`一鍵更新完成：PTT 共抓到 ${candidates.length-dcviewCandidates.length} 筆、新增 ${freshList.length-dcFresh} 筆（其中 ${priceOk} 筆抓到價格）；${dcStatus}${failTxt}。新貼文已存在這台瀏覽器裡。`);
     }
@@ -448,7 +594,19 @@ async function oneClickUpdate(){
 }
 
 // Wire up
-['fModel','fSource','fYear','fStatus'].forEach(id=>document.getElementById(id).addEventListener('change', render));
+['fModel','fSource','fYear','fStatus','fSort'].forEach(id=>document.getElementById(id).addEventListener('change', render));
+document.getElementById('btnExportCsv').onclick=()=>{
+  const rows=currentRows();
+  const head='model,postedDate,source,status,price,shutter,location,title,url\n';
+  const csv=head + rows.map(l=>[l.model,l.postedDate,l.source,l.status,l.price??'',l.shutter??'',l.location??'',(l.title||'').replace(/"/g,'""'),l.url].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='camera-listings.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+document.getElementById('btnSetProxy').onclick=()=>{
+  const v=document.getElementById('proxyInput').value.trim().replace(/\/$/,'');
+  if(v) localStorage.setItem(LS_PROXY, v); else localStorage.removeItem(LS_PROXY);
+  alert(v?'已儲存自架代理網址，下次一鍵更新會先走它':'已清除自架代理網址');
+};
+try{ const savedProxy=localStorage.getItem(LS_PROXY); if(savedProxy) document.getElementById('proxyInput').value=savedProxy; }catch(e){}
 document.getElementById('fKeyword').addEventListener('input', render);
 document.getElementById('btnOneClick').onclick=oneClickUpdate;
 document.getElementById('btnManualSync').onclick=()=>{ const el=document.getElementById('syncHelp'); el.style.display = el.style.display==='none'?'block':'none'; };

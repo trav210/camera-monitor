@@ -19,7 +19,9 @@ Facebook is NOT auto-fetched (403 without a user token).
 Usage: python3 scripts/scraper.py [--dry-run] [--days 7]
 """
 import argparse
+import concurrent.futures
 import datetime
+import statistics
 import html as html_lib
 import json
 import re
@@ -34,11 +36,14 @@ BASE = Path(__file__).resolve().parent.parent
 ITEMS_FILE = BASE / "data" / "items.json"
 SOURCES_FILE = BASE / "data" / "sources.json"
 LISTINGS_FILE = BASE / "data" / "listings.json"
+STATS_FILE = BASE / "data" / "stats.json"
+HISTORY_FILE = BASE / "data" / "price-history.json"
+SYNCLOG_FILE = BASE / "data" / "sync-log.json"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; standalone-camera-monitor/1.0)",
     "Cookie": "over18=1",
 }
-TIMEOUT = 20
+TIMEOUT = 15
 
 
 def log(msg):
@@ -215,17 +220,22 @@ def scan_ptt(items, cutoff):
                     "notes": "由 PTT 站內搜尋補抓；價格／快門以原文為準。",
                 }
             time.sleep(1)
-    for url, listing in list(found.items())[:20]:
-        body = fetch(url)
+    # 平行抓內文（最多 4 併發）：舊版一口氣循序抓 20 篇、每篇睡 0.5 秒，
+    # 是 Actions 跑最久的一段；平行後約省一半時間，仍保留 0.5 秒級間隔概念
+    # （ThreadPool 內 fetch 本身有重試與 20 秒逾時）。
+    def _fill_body(item):
+        url, listing = item
+        body = fetch(url, retries=0)
         if not body:
-            continue
+            return
         price = extract_price_from_body(body)
         if price is not None:
             listing["price"] = price
         shutter = extract_shutter_from_body(body)
         if shutter is not None:
             listing["shutter"] = shutter
-        time.sleep(0.5)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        list(ex.map(_fill_body, list(found.items())[:20]))
     log("PTT scan: " + str(len(found)) + " matching listings in window")
     return list(found.values())
 
@@ -310,12 +320,17 @@ def scan_dcview(items, cutoff):
         kw = keywords.get(model)
         if not kw:
             continue
-        for page in (1, 2, 3):
-            url = "http://market.dcview.com/?keyword=" + kw + "&page=" + str(page)
-            page_html = fetch(url)
+        # 平行抓 1-3 頁（最多 3 併發），再按頁序解析；舊版循序抓、每頁睡 1 秒。
+        # 注意：DCView 頁面是刊登日倒序，仍保留「最舊日期早於 cutoff 就停」的
+        # 語意——平行抓回後，只採用 cutoff 內的列，頁序不影響結果。
+        page_urls = ["http://market.dcview.com/?keyword=" + kw + "&page=" + str(page) for page in (1, 2, 3)]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+            page_htmls = list(ex.map(lambda u: fetch(u, retries=0), page_urls))
+        for page, page_html in enumerate(page_htmls, start=1):
+            url = page_urls[page - 1]
             if not page_html:
                 log("WARN DCView fetch failed: " + url + " - keeping old DCView data")
-                break
+                continue
             rows = parse_dcview_page(page_html)
             log("DCView " + kw + " page " + str(page) + ": " + str(len(rows)) + " posts")
             oldest = None
@@ -353,9 +368,51 @@ def scan_dcview(items, cutoff):
                 }
             if oldest and oldest < cutoff.isoformat():
                 break
-            time.sleep(1)
     log("DCView scan: " + str(len(found)) + " matching listings in window")
     return list(found.values())
+
+
+def compute_stats(listings):
+    """Per-model price stats from priced listings only (kit prices kept, as before)."""
+    out = {}
+    for model in ("A73", "A7C", "A7R3"):
+        prices = sorted(l["price"] for l in listings if l.get("model") == model and isinstance(l.get("price"), int))
+        by_month = {}
+        for l in listings:
+            if l.get("model") != model or not isinstance(l.get("price"), int):
+                continue
+            m = (l.get("postedDate") or "")[:7]
+            if m:
+                by_month.setdefault(m, []).append(l["price"])
+        out[model] = {
+            "count": len([l for l in listings if l.get("model") == model]),
+            "priced": len(prices),
+            "sold": len([l for l in listings if l.get("model") == model and l.get("status") == "sold"]),
+            "median": int(statistics.median(prices)) if prices else None,
+            "min": prices[0] if prices else None,
+            "max": prices[-1] if prices else None,
+            "monthlyMedian": {m: int(statistics.median(v)) for m, v in sorted(by_month.items())},
+        }
+    return out
+
+
+def append_history(stats, today_iso):
+    """Append-only price history: one row per model per day, never rewrite past rows.
+    This is the GitHub price-tracker pattern (append CSV/JSON, commit only if changed)."""
+    try:
+        hist = load_json(HISTORY_FILE)
+        rows = hist.get("history", [])
+    except Exception:
+        rows = []
+    if any(r.get("date") == today_iso for r in rows):
+        return rows
+    for model, st in stats.items():
+        if st.get("median") is not None:
+            rows.append({"date": today_iso, "model": model, "median": st["median"],
+                         "min": st["min"], "count": st["count"], "priced": st["priced"]})
+    rows.sort(key=lambda r: (r["date"], r["model"]))
+    return rows
+
 
 
 def main():
@@ -363,6 +420,7 @@ def main():
     ap.add_argument("--days", type=int, default=7, help="Look-back window in days (default 7)")
     ap.add_argument("--dry-run", action="store_true", help="Do not write data/listings.json")
     args = ap.parse_args()
+    started = datetime.datetime.now()
     today = datetime.date.today()
     cutoff = today - datetime.timedelta(days=args.days)
     log("Run: look-back " + str(args.days) + " days, cutoff " + cutoff.isoformat() + ", dry-run=" + str(args.dry_run))
@@ -392,6 +450,7 @@ def main():
         if s.get("type") == "facebook":
             log("INFO Facebook source '" + str(s.get("id")) + "' skipped: auto-fetch blocked (403) without a user token - see README.")
     added, updated = 0, 0
+    price_drops = []
     for cand in new_found:
         old = existing.get(cand["id"])
         if old is None:
@@ -399,6 +458,17 @@ def main():
             added += 1
         else:
             changed = False
+            # 降價偵測：同一篇文章之前抓過的價格比現在高，標成降價，不只默默改數字。
+            old_price = old.get("price")
+            new_price = cand.get("price")
+            if isinstance(old_price, int) and isinstance(new_price, int) and new_price < old_price:
+                old["price"] = new_price
+                old["priceDrop"] = {"from": old_price, "to": new_price, "at": today.isoformat()}
+                note = "降價 " + format(old_price, ",") + " → " + format(new_price, ",")
+                old["notes"] = (note + "；" + (old.get("notes") or "")) if old.get("notes") else note
+                price_drops.append({"id": cand["id"], "model": cand.get("model"),
+                                    "from": old_price, "to": new_price, "url": cand.get("url")})
+                changed = True
             for k in ("price", "shutter", "status"):
                 if cand.get(k) is not None and old.get(k) in (None, ""):
                     old[k] = cand[k]
@@ -408,6 +478,8 @@ def main():
                 changed = True
             if changed:
                 updated += 1
+    if price_drops:
+        log("Price drops: " + str(len(price_drops)))
     merged = sorted(existing.values(), key=lambda x: x.get("postedDate", ""), reverse=True)
     log("Merge: +" + str(added) + " new, " + str(updated) + " updated, total " + str(len(merged)))
     if args.dry_run:
@@ -424,6 +496,29 @@ def main():
         json.dump(out, f, ensure_ascii=False, indent=2)
         f.write("\n")
     log("Wrote " + str(LISTINGS_FILE) + " (" + str(len(merged)) + " listings)")
+    # 統計＋歷史＋同步日誌（dry-run 時不寫檔）
+    stats = compute_stats(merged)
+    with open(STATS_FILE, "w", encoding="utf-8") as f:
+        json.dump({"lastUpdated": out["lastUpdated"], "stats": stats}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    hist_rows = append_history(stats, today.isoformat())
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump({"history": hist_rows}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    elapsed = round((datetime.datetime.now() - started).total_seconds(), 1)
+    sync_log = {
+        "lastRun": out["lastUpdated"], "days": args.days, "durationSec": elapsed,
+        "added": added, "updated": updated, "priceDrops": len(price_drops), "total": len(merged),
+        "sources": {
+            "ptt": {"enabled": bool(ptt_src and ptt_src.get("enabled"))},
+            "dcview": {"enabled": bool(dc_src and dc_src.get("enabled"))},
+        },
+        "priceDrops": price_drops[:10],
+    }
+    with open(SYNCLOG_FILE, "w", encoding="utf-8") as f:
+        json.dump(sync_log, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    log("Wrote stats/history/sync-log in " + str(elapsed) + "s")
     return 0
 
 

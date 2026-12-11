@@ -1,0 +1,18 @@
+{
+  "lastRun": "2026-12-11T17:50:00+08:00",
+  "days": 7,
+  "durationSec": null,
+  "added": 0,
+  "updated": 0,
+  "priceDrops": [],
+  "total": 143,
+  "sources": {
+    "ptt": {
+      "enabled": true
+    },
+    "dcview": {
+      "enabled": true
+    }
+  },
+  "note": "本地由既有 143 筆產生，尚未在 GitHub Actions 跑過新版抓取器"
+}

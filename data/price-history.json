@@ -1,0 +1,28 @@
+{
+  "history": [
+    {
+      "date": "2026-12-11",
+      "model": "A73",
+      "median": 22000,
+      "min": 13000,
+      "count": 69,
+      "priced": 69
+    },
+    {
+      "date": "2026-12-11",
+      "model": "A7C",
+      "median": 25000,
+      "min": 18000,
+      "count": 33,
+      "priced": 33
+    },
+    {
+      "date": "2026-12-11",
+      "model": "A7R3",
+      "median": 26000,
+      "min": 15000,
+      "count": 41,
+      "priced": 41
+    }
+  ]
+}
