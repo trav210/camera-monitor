@@ -1,0 +1,22 @@
+為什麼打開 https://trav210.github.io/camera-monitor/ 什麼都沒有？
+============================================================
+
+原因：上傳到 GitHub 時，把整個 standalone-camera-monitor 資料夾
+原樣傳上去，Repo 裡多了一層子資料夾；或是 .github 是隱藏資料夾，
+上傳時被漏掉了。結果 Repo 根目錄只有 index.html，沒有 data/、
+沒有 .github/，所以 data/listings.json 回 404，清單永遠讀不到。
+
+修復（3 步驟，在 GitHub 網頁上做，不用指令）：
+------------------------------------------------
+1. 到 https://github.com/trav210/camera-monitor 確認結構：
+   根目錄必須直接看到 index.html、data/、scripts/、.github/。
+   如果看到一個 standalone-camera-monitor/ 子資料夾，就是傳錯了。
+2. 最簡單的修法：把 Repo 裡的東西全部刪掉（或刪掉整個 Repo 重建），
+   重新上傳一次。這次先把這個 zip 解壓縮，選「資料夾裡面的檔案」
+   上傳，不要拖整個資料夾。確認 .github（開頭是點的隱藏資料夾）
+   有被選到，根目錄要有 data/listings.json 和
+   .github/workflows/daily-sync.yml。
+3. 驗證：打開 https://trav210.github.io/camera-monitor/data/listings.json
+   應該回 200 並看到 JSON（不是 404）；再打開
+   https://trav210.github.io/camera-monitor/ 應該看到 143 筆（PTT 18 筆＋DCView 125 筆）
+   近半年刊登。還是空的，就按頁面上的「一鍵更新」按鈕。
