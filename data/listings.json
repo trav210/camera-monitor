@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-12T12:56:46.729Z",
+  "lastUpdated": "2026-12-12T13:29:42.907Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -27,6 +27,19 @@
       "shutter": null,
       "location": "台南／高雄",
       "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；平行輸入過保，附原廠電池與兔籠"
+    },
+    {
+      "id": "https://facebook.com/groups/485331098262804/permalink/29073317799037419/#A7R3",
+      "model": "A7R3",
+      "title": "【售】SONY A7R3 快門約8萬",
+      "price": 21000,
+      "postedDate": "2026-12-12",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/485331098262804/permalink/29073317799037419/",
+      "status": "for_sale",
+      "shutter": 80000,
+      "location": "台中烏日",
+      "notes": "FB 社團：DVW影視二手器材交易中心；原廠盒裝與保證書、2顆原廠電池＋原廠充電器，缺前蓋與電池蓋，已過保，只面交"
     },
     {
       "id": "http://market.dcview.com/post/533195",
