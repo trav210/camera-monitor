@@ -202,7 +202,7 @@ function effItems(){ return localItems || items; }
 function effSources(){ return localSources || sources; }
 function effListings(){
   const map={}; listings.forEach(l=>map[l.id]=l); manualListings.forEach(l=>map[l.id]=l); oneClickListings.forEach(l=>map[l.id]=l);
-  return Object.values(map).sort((a,b)=>(b.postedDate||'').localeCompare(a.postedDate||''));
+  return Object.values(map).sort((a,b)=>(b.postedAt||b.postedDate||'').localeCompare(a.postedAt||a.postedDate||''));
 }
 function targetFor(model){ const it=effItems().find(i=>i.model===model); return it?it.targetPrice:null; }
 function isNew(d){ if(!d) return false; const t=new Date(d+'T00:00:00+08:00'); return (Date.now()-t.getTime()) < 7*24*3600*1000; }
@@ -235,6 +235,10 @@ async function loadData(){
   render(); renderAdmin(); renderStats(); renderHealth();
 }
 
+function fmtPosted(l){
+  if(l.postedAt){ const m=String(l.postedAt).match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/); if(m) return m[1]+' '+m[2]; }
+  return l.postedDate||'';
+}
 function healthTimeText(iso){
   if(!iso) return '尚無紀錄';
   const d=new Date(iso); if(isNaN(d)) return '時間不明';
@@ -315,7 +319,7 @@ function sortRows(rows){
   const arr=rows.slice();
   if(sort==='priceAsc') arr.sort((a,b)=>(a.price==null?1e12:a.price)-(b.price==null?1e12:b.price));
   else if(sort==='priceDesc') arr.sort((a,b)=>(b.price==null?-1:b.price)-(a.price==null?-1:a.price));
-  else arr.sort((a,b)=>(b.postedDate||'').localeCompare(a.postedDate||''));
+  else arr.sort((a,b)=>(b.postedAt||b.postedDate||'').localeCompare(a.postedAt||a.postedDate||''));
   return arr;
 }
 
@@ -350,7 +354,7 @@ function render(){
     rows.map(l=>{
       const t=targetFor(l.model), good=(l.price!=null && t!=null && l.price<=t);
       const badges=(good?'<span class="badge good">好價</span>':'')+(l.priceDrop?'<span class="badge drop">降價</span>':'')+(isNew(l.postedDate)?'<span class="badge new">新</span>':'')+(l.status==='sold'?'<span class="badge sold">已售出</span>':'<span class="badge sold">在售</span>');
-      return `<tr><td data-label="刊登"><b>${esc(l.model)}</b> ${badges}<br><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||'(無標題)')}</a><br><span class="muted">${esc(l.notes||'')}${l.shutter?` · 快門 ${Number(l.shutter).toLocaleString()}`:''}${l.location?` · ${esc(l.location)}`:''}</span></td><td data-label="價格" class="price">${l.price!=null?Number(l.price).toLocaleString():'—'}</td><td data-label="日期／來源">${esc(l.postedDate||'')} <span class="badge src">${esc(l.source||'')}</span></td></tr>`;
+      return `<tr><td data-label="刊登"><b>${esc(l.model)}</b> ${badges}<br><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||'(無標題)')}</a><br><span class="muted">${esc(l.notes||'')}${l.shutter?` · 快門 ${Number(l.shutter).toLocaleString()}`:''}${l.location?` · ${esc(l.location)}`:''}</span></td><td data-label="價格" class="price">${l.price!=null?Number(l.price).toLocaleString():'—'}</td><td data-label="日期／來源">${esc(fmtPosted(l))} <span class="badge src">${esc(l.source||'')}</span></td></tr>`;
     }).join('') + '</tbody></table>';
 }
 

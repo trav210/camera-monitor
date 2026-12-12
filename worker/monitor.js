@@ -103,6 +103,20 @@ function extractPrice(body) {
   }
   return null;
 }
+function extractPttTime(body) {
+  const text = unescapeHtml(stripTags(body));
+  const m = text.match(/時間\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})\s+(\d{2}):(\d{2}):(\d{2})\s+(\d{4})/);
+  if (!m) return null;
+  const months = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" };
+  return `${m[6]}-${months[m[1]]}-${m[2].padStart(2, "0")}T${m[3]}:${m[4]}:${m[5]}+08:00`;
+}
+function postedTimeText(l) {
+  if (l.postedAt) {
+    const m = String(l.postedAt).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (m) return `\n🕐 刊登 ${m[2]}/${m[3]} ${m[4]}:${m[5]}`;
+  }
+  return l.postedDate ? `\n🕐 刊登 ${l.postedDate}` : "";
+}
 function extractShutter(body) {
   const text = unescapeHtml(stripTags(body));
   const m = text.match(/快門[數：:\s]*([\d,]{2,7})/);
@@ -147,6 +161,8 @@ async function scanPTT(cutoffIso, today) {
     if (p !== null) l.price = p;
     const sh = extractShutter(body);
     if (sh !== null) l.shutter = sh;
+    const pt = extractPttTime(body);
+    if (pt) l.postedAt = pt;
   }));
   console.log("PTT scan: " + Object.keys(found).length + " in window, ok=" + fetchOk);
   return { list: Object.values(found), ok: fetchOk };
@@ -205,7 +221,7 @@ async function scanDCView(cutoffIso) {
         const title = tm ? unescapeHtml(stripTags(tm[1])) : "";
         const pm = text.match(/([\d,]{2,})\s*元/);
         const price = pm ? parseInt(pm[1].replace(/,/g, ""), 10) : null;
-        const dm = text.match(/(\d{4}-\d{2}-\d{2})/);
+        const dm = text.match(/(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/);
         const date = dm ? dm[1] : null;
         if (badge === "徵" || title.replace(/^【\[ ]+/, "").startsWith("徵") || title.slice(0, 6).includes("誠徵")) continue;
         if (!date || date < cutoffIso) continue;
@@ -217,7 +233,7 @@ async function scanDCView(cutoffIso) {
         if (shNote) notes.push(shNote);
         if (/kit|鏡組|鏡頭|28-60|24-70|28-75|17-28|70-180|\+ ?\d{2}-\d{2}/i.test(title)) notes.push("Kit/合售價（價格為刊登所列合售價）");
         const lm = title.match(/\[([^\]]+)\]/);
-        found[full] = { id: full, model, title, price, postedDate: date, source: "dcview", url: full, status: badge === "成交" || badge === "已成交" ? "sold" : "for_sale", shutter, location: lm ? lm[1] : "", notes: notes.join("；") };
+        found[full] = { id: full, model, title, price, postedDate: date, postedAt: dm[2] ? `${date}T${dm[2]}:00+08:00` : null, source: "dcview", url: full, status: badge === "成交" || badge === "已成交" ? "sold" : "for_sale", shutter, location: lm ? lm[1] : "", notes: notes.join("；") };
       }
   }
   console.log("DCView scan: " + Object.keys(found).length + " in window, ok=" + fetchOk);
@@ -344,12 +360,12 @@ async function runCheck(env) {
       priceDrops.push({ id: cand.id, model: cand.model, from, to: cand.price, url: cand.url });
       updated++;
     }
-    for (const k of ["price", "shutter"]) {
+    for (const k of ["price", "shutter", "postedAt"]) {
       if (cand[k] != null && (old[k] == null || old[k] === "")) { old[k] = cand[k]; updated++; }
     }
     if (cand.status === "sold" && old.status !== "sold") { old.status = "sold"; updated++; }
   }
-  const merged = Object.values(existing).sort((a, b) => (b.postedDate || "").localeCompare(a.postedDate || ""));
+  const merged = Object.values(existing).sort((a, b) => (b.postedAt || b.postedDate || "").localeCompare(a.postedAt || a.postedDate || ""));
 
   // 好價 / 降價推播（最近 2 天、未售出、同一台同一價只推一次）
   const alerts = [];
@@ -358,7 +374,7 @@ async function runCheck(env) {
     // 降價不論刊登日期都推；新刊登只推最近 2 天，避免舊資料一次湧入
     if (l.priceDrop && typeof l.priceDrop.to === "number") {
       const key = "drop:" + l.id + ":" + l.priceDrop.to;
-      if (!seenNotified.has(key)) alerts.push([key, "drop", `🔻 降價 ${l.model} ${l.title}：${l.priceDrop.from.toLocaleString()} → ${l.priceDrop.to.toLocaleString()} 元\n${l.url}`]);
+      if (!seenNotified.has(key)) alerts.push([key, "drop", `🔻 降價 ${l.model} ${l.title}：${l.priceDrop.from.toLocaleString()} → ${l.priceDrop.to.toLocaleString()} 元${postedTimeText(l)}\n${l.url}`]);
       continue;
     }
     if ((l.postedDate || "") < alertCutoff) continue;
@@ -369,7 +385,7 @@ async function runCheck(env) {
       const target = TARGETS[l.model];
       const priceText = typeof l.price === "number" ? l.price.toLocaleString() + " 元" : "價格未標";
       const tag = target && typeof l.price === "number" && l.price <= target ? "💰 好價" : "🆕 新刊登";
-      alerts.push([key, "new", `${tag} ${l.model} ${l.title}：${priceText}\n${l.url}`]);
+      alerts.push([key, "new", `${tag} ${l.model} ${l.title}：${priceText}${postedTimeText(l)}\n${l.url}`]);
     }
   }
   let alertsSent = 0;
