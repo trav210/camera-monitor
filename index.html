@@ -208,7 +208,7 @@ function isNew(d){ if(!d) return false; const t=new Date(d+'T00:00:00+08:00'); r
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 async function fetchJsonOrNull(path){
-  try{ const r=await fetch(path); if(!r.ok) return null; return await r.json(); }catch(e){ return null; }
+  try{ const r=await fetch(path+'?v='+Date.now(),{cache:'no-store'}); if(!r.ok) return null; return await r.json(); }catch(e){ return null; }
 }
 
 async function loadData(){
