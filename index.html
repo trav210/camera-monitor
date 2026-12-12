@@ -244,11 +244,17 @@ function renderHealth(){
   if(!healthData || !healthData.sources){ el.innerHTML='<span style="color:#b42318;font-weight:700;">來源健康狀態：尚無資料</span>'; return; }
   const defs=[['ptt','PTT',75,150],['dcview','DCView',75,150],['facebook','FB 社團',75,150],['actions','Actions 每日同步',1800,3240]];
   const parts=defs.map(([key,label,warnMin,badMin])=>{
-    const h=healthData.sources[key]||{};
+    let h=healthData.sources[key]||{};
+    if(key==='actions' && syncLog && syncLog.lastRun){
+      const syncT=new Date(syncLog.lastRun).getTime();
+      const healthT=h.lastSuccess?new Date(h.lastSuccess).getTime():0;
+      if(syncT>healthT) h={ok:true,lastSuccess:syncLog.lastRun,failureCount:0};
+    }
     const t=h.lastSuccess?new Date(h.lastSuccess).getTime():null;
     const ageMin=t?Math.max(0,(Date.now()-t)/60000):Infinity;
     let color='#137333', mark='正常';
-    if(h.ok===false || ageMin>badMin){ color='#b42318'; mark=h.ok===false?'失敗':'逾時未更新'; }
+    if((h.ok===false && (h.failureCount||0)>=3) || ageMin>badMin){ color='#b42318'; mark=h.ok===false?'失敗':'逾時未更新'; }
+    else if(h.ok===false){ color='#b06000'; mark='上次失敗'; }
     else if(ageMin>warnMin){ color='#b06000'; mark='較久未更新'; }
     return `<span style="color:${color};font-weight:700;">${label} ${mark}</span> <span class="muted">${healthTimeText(h.lastSuccess)}</span>`;
   });
