@@ -358,7 +358,7 @@ async function runCheck(env) {
     // 降價不論刊登日期都推；新刊登只推最近 2 天，避免舊資料一次湧入
     if (l.priceDrop && typeof l.priceDrop.to === "number") {
       const key = "drop:" + l.id + ":" + l.priceDrop.to;
-      if (!seenNotified.has(key)) alerts.push([key, `🔻 降價 ${l.model} ${l.title}：${l.priceDrop.from.toLocaleString()} → ${l.priceDrop.to.toLocaleString()} 元\n${l.url}`]);
+      if (!seenNotified.has(key)) alerts.push([key, "drop", `🔻 降價 ${l.model} ${l.title}：${l.priceDrop.from.toLocaleString()} → ${l.priceDrop.to.toLocaleString()} 元\n${l.url}`]);
       continue;
     }
     if ((l.postedDate || "") < alertCutoff) continue;
@@ -369,7 +369,7 @@ async function runCheck(env) {
       const target = TARGETS[l.model];
       const priceText = typeof l.price === "number" ? l.price.toLocaleString() + " 元" : "價格未標";
       const tag = target && typeof l.price === "number" && l.price <= target ? "💰 好價" : "🆕 新刊登";
-      alerts.push([key, `${tag} ${l.model} ${l.title}：${priceText}\n${l.url}`]);
+      alerts.push([key, "new", `${tag} ${l.model} ${l.title}：${priceText}\n${l.url}`]);
     }
   }
   let alertsSent = 0;
@@ -377,8 +377,10 @@ async function runCheck(env) {
     // 每則訊息最多 5 筆避免太長，但同一次檢查內分批全部送完，不等下一輪
     for (let i = 0; i < alerts.length; i += 5) {
       const batch = alerts.slice(i, i + 5);
-      const lines = ["📷 二手相機新刊登／降價（" + todayStr + "）"];
-      for (const [, line] of batch) { lines.push(""); lines.push(line); }
+      const kinds = new Set(batch.map(([, kind]) => kind));
+      const header = kinds.size > 1 ? "📷 二手相機新刊登與降價" : kinds.has("drop") ? "📷 二手相機降價" : "📷 二手相機新刊登";
+      const lines = [header + "（" + todayStr + "）"];
+      for (const [, , line] of batch) { lines.push(""); lines.push(line); }
       const text = lines.join("\n").slice(0, 4000);
       if (await sendTelegram(env, text)) {
         alertsSent += batch.length;
