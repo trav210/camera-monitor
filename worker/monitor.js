@@ -85,10 +85,13 @@ function pttDateToIso(mmdd, todayStr) {
   if (cand > todayStr) cand = `${year - 1}-${mm}-${dd}`;
   return cand;
 }
+function isWantedPost(title) {
+  return /^\s*[\[【]?\s*徵/.test(title) || title.slice(0, 8).includes("誠徵");
+}
 function modelForTitle(title) {
-  const upper = title.toUpperCase();
-  for (const [model, kws] of Object.entries(KEYWORDS)) {
-    if (kws.some((k) => upper.includes(k.toUpperCase()))) return model;
+  if (isWantedPost(title)) return null;
+  for (const model of ["A7R3", "A7C", "A73"]) {
+    if (dcviewKeepModel(title, model)) return model;
   }
   return null;
 }
@@ -125,7 +128,7 @@ async function scanPTT(cutoffIso, today) {
       anyInWindow = true;
       const full = "https://www.ptt.cc" + href;
       if (found[full]) continue;
-      found[full] = { id: full, model, title, price: null, postedDate: posted, source: "ptt", url: full, status: /已售出|已售/.test(title) ? "sold" : "available", shutter: null, location: "", notes: "由 Worker 定時檢查抓取；價格／快門以原文為準。" };
+      found[full] = { id: full, model, title, price: null, postedDate: posted, source: "ptt", url: full, status: /已售出|已售/.test(title) ? "sold" : "for_sale", shutter: null, location: "", notes: "由 Worker 定時檢查抓取；價格／快門以原文為準。" };
     }
     const prev = html.match(/<a class="btn wide" href="(\/bbs\/[^"]+\/index\d*\.html)">[^<]*上頁/);
     if (!prev) break;

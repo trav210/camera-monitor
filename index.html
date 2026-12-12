@@ -363,6 +363,7 @@ function parsePttIndex(html){
   let m;
   while((m=re.exec(html))!==null){
     const title=stripTags(m[2]); if(!title) continue;
+    if(/^\s*[\[【]?\s*徵/.test(title) || title.slice(0,8).includes('誠徵')) continue;
     const model=detectModel(title); if(!model) continue;
     const postedDate=inferDate(m[3]); if(!postedDate) continue;
     out.push({id:'https://www.ptt.cc'+m[1], model, title, price:null, postedDate,

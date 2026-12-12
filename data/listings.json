@@ -1,33 +1,7 @@
 {
-  "lastUpdated": "2026-12-12T17:44:15.841288+08:00",
+  "lastUpdated": "2026-12-12T17:57:46.214211+08:00",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
-    {
-      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1797059034.A.D10.html",
-      "model": "A7C",
-      "title": "[ 徵/高雄] Sony A7C",
-      "price": null,
-      "postedDate": "2026-12-12",
-      "source": "ptt",
-      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1797059034.A.D10.html",
-      "status": "available",
-      "shutter": null,
-      "location": "",
-      "notes": "由 Worker 定時檢查抓取；價格／快門以原文為準。"
-    },
-    {
-      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1797060278.A.0CE.html",
-      "model": "A7C",
-      "title": "[賣/台北]Sony A7CII A7C2、RX100M7、眾多鏡頭",
-      "price": null,
-      "postedDate": "2026-12-12",
-      "source": "ptt",
-      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1797060278.A.0CE.html",
-      "status": "available",
-      "shutter": 104,
-      "location": "",
-      "notes": "由 Worker 定時檢查抓取；價格／快門以原文為準。"
-    },
     {
       "id": "http://market.dcview.com/post/533195",
       "model": "A7C",
@@ -68,19 +42,6 @@
       "notes": ""
     },
     {
-      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1796969647.A.B49.html",
-      "model": "A7C",
-      "title": "[賣/新竹] Sony A7C2 銀色機身/Sony 28-60",
-      "price": null,
-      "postedDate": "2026-12-11",
-      "source": "ptt",
-      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1796969647.A.B49.html",
-      "status": "available",
-      "shutter": null,
-      "location": "",
-      "notes": "由 PTT 站內搜尋補抓；價格／快門以原文為準。"
-    },
-    {
       "id": "http://market.dcview.com/post/533159",
       "model": "A7C",
       "title": "[新北市] Sony A7C 單機身 銀色 公司貨 快門10xxx",
@@ -105,19 +66,6 @@
       "shutter": null,
       "location": "新北市",
       "notes": "快門約 4萬"
-    },
-    {
-      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1796898674.A.0CC.html",
-      "model": "A7C",
-      "title": "[賣/] A7C2 , 35GM ,28-200",
-      "price": 37000,
-      "postedDate": "2026-12-10",
-      "source": "ptt",
-      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1796898674.A.0CC.html",
-      "status": "available",
-      "shutter": 20000,
-      "location": "",
-      "notes": "由 PTT 站內搜尋補抓；價格／快門以原文為準。"
     },
     {
       "id": "http://market.dcview.com/post/533063",
@@ -172,19 +120,6 @@
       "notes": "快門約 20萬"
     },
     {
-      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1796616156.A.55F.html",
-      "model": "A7C",
-      "title": "[徵/台北]A7C2 顏色不拘/20-70 F4 G",
-      "price": 39000,
-      "postedDate": "2026-12-07",
-      "source": "ptt",
-      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1796616156.A.55F.html",
-      "status": "available",
-      "shutter": 21449,
-      "location": "",
-      "notes": "由 PTT 站內搜尋補抓；價格／快門以原文為準。"
-    },
-    {
       "id": "https://www.ptt.cc/bbs/DC_SALE/M.1796534021.A.4EB.html",
       "model": "A73",
       "title": "[賣/] SONY A73 單機身（已售出）",
@@ -231,7 +166,7 @@
       "postedDate": "2026-12-05",
       "source": "ptt",
       "url": "https://www.ptt.cc/bbs/DC_SALE/M.1796448559.A.AEE.html",
-      "status": "available",
+      "status": "for_sale",
       "shutter": 4850,
       "location": "",
       "notes": "由 PTT 站內搜尋補抓；價格／快門以原文為準。"

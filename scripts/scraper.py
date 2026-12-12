@@ -137,12 +137,16 @@ def extract_shutter_from_body(body_html):
     return None
 
 
+def is_wanted_post(title):
+    return bool(re.match(r"\s*[\[【]?\s*徵", title)) or "誠徵" in title[:8]
+
+
 def model_for_title(title, items):
-    upper = title.upper()
-    for item in items:
-        for kw in item.get("keywords", []):
-            if kw.upper() in upper:
-                return item["model"]
+    if is_wanted_post(title):
+        return None
+    for model in ("A7R3", "A7C", "A73"):
+        if dcview_keep_model(title, model):
+            return model
     return None
 
 
@@ -180,7 +184,7 @@ def scan_ptt(items, cutoff):
                 "postedDate": iso,
                 "source": "ptt",
                 "url": full_url,
-                "status": "sold" if ("已售出" in e["title"] or "已售" in e["title"]) else "available",
+                "status": "sold" if ("已售出" in e["title"] or "已售" in e["title"]) else "for_sale",
                 "shutter": None,
                 "location": "",
                 "notes": "由 scraper 自動抓取；價格／快門以原文為準。",
@@ -202,6 +206,8 @@ def scan_ptt(items, cutoff):
                 iso = ptt_date_to_iso(e["date_mmdd"], today)
                 if not iso or iso < cutoff.isoformat():
                     continue
+                if is_wanted_post(e["title"]) or not dcview_keep_model(e["title"], item["model"]):
+                    continue
                 full_url = "https://www.ptt.cc" + e["href"]
                 if full_url in seen_hrefs:
                     continue
@@ -214,7 +220,7 @@ def scan_ptt(items, cutoff):
                     "postedDate": iso,
                     "source": "ptt",
                     "url": full_url,
-                    "status": "sold" if ("已售出" in e["title"] or "已售" in e["title"]) else "available",
+                    "status": "sold" if ("已售出" in e["title"] or "已售" in e["title"]) else "for_sale",
                     "shutter": None,
                     "location": "",
                     "notes": "由 PTT 站內搜尋補抓；價格／快門以原文為準。",
