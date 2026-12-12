@@ -65,7 +65,7 @@ function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
 async function fetchText(url, headers = {}) {
   try {
-    const r = await fetch(url, { headers: { "User-Agent": UA, ...headers }, signal: AbortSignal.timeout(15000) });
+    const r = await fetch(url, { headers: { "User-Agent": UA, ...headers }, signal: AbortSignal.timeout(25000) });
     if (!r.ok) { console.log("fetch HTTP " + r.status + ": " + url); return null; }
     return await r.text();
   } catch (e) {
@@ -140,14 +140,14 @@ async function scanPTT(cutoffIso, today) {
   }
   // 內文補價：只抓最新 8 篇新的（Worker 單次執行時間有限）
   const fresh = Object.values(found).sort((a, b) => b.postedDate.localeCompare(a.postedDate)).slice(0, 8);
-  for (const l of fresh) {
+  await Promise.all(fresh.map(async (l) => {
     const body = await fetchText(l.url, { Cookie: "over18=1" });
-    if (!body) continue;
+    if (!body) return;
     const p = extractPrice(body);
     if (p !== null) l.price = p;
-    const s = extractShutter(body);
-    if (s !== null) l.shutter = s;
-  }
+    const sh = extractShutter(body);
+    if (sh !== null) l.shutter = sh;
+  }));
   console.log("PTT scan: " + Object.keys(found).length + " in window, ok=" + fetchOk);
   return { list: Object.values(found), ok: fetchOk };
 }
@@ -180,10 +180,15 @@ function dcviewShutter(title) {
 async function scanDCView(cutoffIso) {
   const found = {};
   let fetchOk = false;
+  const pageJobs = [];
   for (const model of ["A73", "A7C", "A7R3"]) {
-    for (const page of [1, 2]) {
-      const url = `http://market.dcview.com/?keyword=${model}&page=${page}`;
-      const html = await fetchText(url);
+    for (const page of [1, 2]) pageJobs.push({ model, page });
+  }
+  const pageResults = await Promise.all(pageJobs.map(async ({ model, page }) => {
+    const url = `http://market.dcview.com/?keyword=${model}&page=${page}`;
+    return { model, html: await fetchText(url) };
+  }));
+  for (const { model, html } of pageResults) {
       if (!html) continue;
       fetchOk = true;
       const seen = new Set();
@@ -214,7 +219,6 @@ async function scanDCView(cutoffIso) {
         const lm = title.match(/\[([^\]]+)\]/);
         found[full] = { id: full, model, title, price, postedDate: date, source: "dcview", url: full, status: badge === "成交" || badge === "已成交" ? "sold" : "for_sale", shutter, location: lm ? lm[1] : "", notes: notes.join("；") };
       }
-    }
   }
   console.log("DCView scan: " + Object.keys(found).length + " in window, ok=" + fetchOk);
   return { list: Object.values(found), ok: fetchOk };
@@ -324,8 +328,8 @@ async function runCheck(env) {
   (cur.data.listings || []).forEach((l) => { existing[l.id] = l; });
   const seenNotified = new Set((notifiedCur.data.notified || []));
 
-  const pttScan = await scanPTT(cutoff, todayStr);
-  const dcviewScan = await scanDCView(cutoff);
+  const [pttScan, dcviewScan] = await Promise.all([scanPTT(cutoff, todayStr), scanDCView(cutoff)]);
+  const health = await updateHealth(env, { ptt: pttScan.ok, dcview: dcviewScan.ok });
   const found = [...pttScan.list, ...dcviewScan.list];
   let added = 0, updated = 0;
   const priceDrops = [];
@@ -418,7 +422,6 @@ async function runCheck(env) {
       }
     }
   }
-  const health = await updateHealth(env, { ptt: pttScan.ok, dcview: dcviewScan.ok });
   const summary = { ok: true, at: new Date().toISOString(), added, updated, priceDrops: priceDrops.length, alertsFound: alerts.length, alertsSent, committed, total: merged.length, health };
   console.log(JSON.stringify(summary));
   return summary;
