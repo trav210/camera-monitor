@@ -1,21 +1,7 @@
 {
-  "lastUpdated": "2026-12-12T17:38:52.001Z",
+  "lastUpdated": "2026-12-12T17:39:09.124Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
-    {
-      "id": "https://facebook.com/groups/286832383736219/permalink/1178723244547124/#A7C",
-      "model": "A7C",
-      "title": "【售】SONY A7C 黑色機身 公司貨",
-      "price": 25000,
-      "postedDate": "2026-12-13",
-      "postedAt": "2026-12-13T01:00:15+08:00",
-      "source": "facebook",
-      "url": "https://facebook.com/groups/286832383736219/permalink/1178723244547124/",
-      "status": "for_sale",
-      "shutter": 1088,
-      "location": "台北市",
-      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台"
-    },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1178746101211505/#A73",
       "location": "基隆市",
@@ -29,6 +15,20 @@
       "status": "for_sale",
       "title": "售Sony a73相機、 Sony、TAMRON鏡頭",
       "url": "https://facebook.com/groups/286832383736219/permalink/1178746101211505/"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1178723244547124/#A7C",
+      "model": "A7C",
+      "title": "【售】SONY A7C 黑色機身 公司貨",
+      "price": 25000,
+      "postedDate": "2026-12-13",
+      "postedAt": "2026-12-13T01:00:15+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1178723244547124/",
+      "status": "for_sale",
+      "shutter": 1088,
+      "location": "台北市",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1178272427925539/#A7C",
