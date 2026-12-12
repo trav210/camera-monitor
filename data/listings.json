@@ -1,7 +1,33 @@
 {
-  "lastUpdated": "2026-12-12T10:27:46.319Z",
+  "lastUpdated": "2026-12-12T12:56:46.729Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1178272427925539/#A7C",
+      "model": "A7C",
+      "title": "Sony A7C 單機身 銀色 公司貨 快門10xxx（多品項清單）",
+      "price": 26500,
+      "postedDate": "2026-12-12",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1178272427925539/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": "北部",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；多品項清單第06項，有盒單過保"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1177610904658358/#A7C",
+      "model": "A7C",
+      "title": "SONY A7C 快門56XXX 無盒有單",
+      "price": 21600,
+      "postedDate": "2026-12-12",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1177610904658358/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": "台南／高雄",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；平行輸入過保，附原廠電池與兔籠"
+    },
     {
       "id": "http://market.dcview.com/post/533195",
       "model": "A7C",
@@ -42,6 +68,32 @@
       "notes": ""
     },
     {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1177529404666508/#A7C",
+      "model": "A7C",
+      "title": "[台中] Sony A7C + FE 20mm F1.8 G 合售 $35,000 / 快門14,774",
+      "price": 35000,
+      "postedDate": "2026-12-11",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1177529404666508/",
+      "status": "for_sale",
+      "shutter": 14774,
+      "location": "台中",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；合售價；機身單賣23,500，公司貨盒單齊"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2133948570581896/#A7C",
+      "model": "A7C",
+      "title": "【售】Sony A7C+28-60kit 快門數42xx",
+      "price": 33000,
+      "postedDate": "2026-12-11",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2133948570581896/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": "新竹",
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台；Kit合售價，公司貨盒單皆在，快門約4,200"
+    },
+    {
       "id": "http://market.dcview.com/post/533159",
       "model": "A7C",
       "title": "[新北市] Sony A7C 單機身 銀色 公司貨 快門10xxx",
@@ -66,6 +118,45 @@
       "shutter": null,
       "location": "新北市",
       "notes": "快門約 4萬"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1176039364815512/#A7C",
+      "model": "A7C",
+      "title": "二手 Sony A7C 一代 ILCE-7C 快門數23005",
+      "price": 23500,
+      "postedDate": "2026-12-10",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1176039364815512/",
+      "status": "for_sale",
+      "shutter": 23005,
+      "location": "新竹／台中",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；盒單齊，附兔籠"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2132914950685258/#A73",
+      "model": "A73",
+      "title": "【出售】Sony A73 / A7III 機身 快門少於2萬",
+      "price": null,
+      "postedDate": "2026-12-10",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2132914950685258/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": null,
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台；原文標32,000並提及Tamron 28-75 G2，價格範圍不明確，以原文為準"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2132907810685972/#A7C",
+      "model": "A7C",
+      "title": "SONY A7C 水貨 快門2萬9（多品項清單）",
+      "price": 23000,
+      "postedDate": "2026-12-10",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2132907810685972/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": "北北桃",
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台；多品項清單第2項，有盒無單過保"
     },
     {
       "id": "http://market.dcview.com/post/533063",
