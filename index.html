@@ -98,6 +98,7 @@
     <h2 style="margin-top:0;">刊登清單</h2>
     <div class="row" style="align-items:center;">
       <button class="primary" id="btnOneClick" type="button" style="font-size:18px; padding:14px 22px; flex:2;">一鍵更新</button>
+      <button id="btnSyncCloud" type="button" style="font-size:16px; padding:14px 18px;">同步到雲端</button>
       <a href="https://github.com/trav210/camera-monitor/actions" target="_blank" rel="noopener"><button type="button">到 GitHub Actions 手動跑一次</button></a>
     </div>
     <div class="row" style="align-items:center;">
@@ -167,6 +168,9 @@
       <h3>自架代理（可選，最穩的一鍵更新方式）</h3>
       <div class="row"><input type="url" id="proxyInput" placeholder="例如 https://camera-proxy.xxx.workers.dev"><button id="btnSetProxy" type="button">儲存代理網址</button></div>
       <p class="muted">部署方式見 repo 的 <code>worker/proxy.js</code>：到 Cloudflare Workers 貼上那段程式碼、部署後把網址貼在這裡。設好之後一鍵更新會先走你自己的 Worker，失敗才 fallback 到免費公共代理。不設也可以用，只是免費代理比較不穩。</p>
+      <h3>寫回雲端 Worker 網址（可選，一鍵更新也要寫回 repo 才填）</h3>
+      <div class="row"><input type="url" id="commitWorkerInput" placeholder="例如 https://camera-commit.xxx.workers.dev"><button id="btnSetCommitWorker" type="button">儲存寫回網址</button></div>
+      <p class="muted">部署方式見 repo 的 <code>worker/commit.js</code>：需要一組 GitHub Fine-grained Token（只准寫 trav210/camera-monitor 的 Contents），存在 Worker 的 Secret 裡，絕對不要貼在網頁或 repo 裡。設好之後，按「同步到雲端」就會把一鍵更新抓到的新貼文真的寫回 repo，等 1–2 分鐘朋友就看得到了。沒設的話，「同步到雲端」會提示你去 Actions 手動跑一次，那個方法不用再設任何東西。</p>
 
       <h3>管理區密碼設定</h3>
       <div class="row"><input type="password" id="newPw" placeholder="新密碼（留空＝取消密碼）"><button id="btnSetPw" type="button">設定／取消密碼</button></div>
@@ -178,7 +182,7 @@
 </main>
 
 <script>
-const LS_ITEMS='cammon_items', LS_SOURCES='cammon_sources', LS_MANUAL='cammon_manual', LS_PW='cammon_admin_pw', LS_ONECLICK='cammon_oneclick', LS_PROXY='cammon_proxy';
+const LS_ITEMS='cammon_items', LS_SOURCES='cammon_sources', LS_MANUAL='cammon_manual', LS_PW='cammon_admin_pw', LS_ONECLICK='cammon_oneclick', LS_PROXY='cammon_proxy', LS_COMMIT='cammon_commit_worker';
 let statsData=null, historyData=[], syncLog=null;
 const DEFAULT_ITEMS=[{"id":"a73","keywords":["A73","A7M3"],"model":"A73","notes":"風景＋人像主力首選。","targetPrice":22000},{"id":"a7c","keywords":["A7C"],"model":"A7C","notes":"一代 A7C。","targetPrice":28000},{"id":"a7r3","keywords":["A7R3","A7RM3"],"model":"A7R3","notes":"風景比重高、常大幅裁切或印大圖時才考慮。","targetPrice":30000}];
 const DEFAULT_SOURCES=[{"id":"ptt","name":"PTT DC_SALE","type":"ptt","url":"https://www.ptt.cc/bbs/DC_SALE/index.html","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":true,"note":""},{"id":"dcview","name":"DCView 二手市場","type":"dcview","url":"https://www.dcview.com","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":true,"note":""},{"id":"fb1","name":"FB 社團 1","type":"facebook","url":"https://www.facebook.com/groups/286832383736219","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":false,"note":"需登入／手動"},{"id":"fb2","name":"FB 社團 2","type":"facebook","url":"https://www.facebook.com/groups/748048075838626","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":false,"note":"需登入／手動"}];
@@ -448,13 +452,15 @@ function cutoffStr(days){
   const d = new Date(); d.setDate(d.getDate() - days);
   return d.toISOString().slice(0, 10);
 }
+const DEFAULT_PROXY='https://camera-proxy.trav210.workers.dev';
+const DEFAULT_COMMIT='https://camera-commit.trav210.workers.dev';
 function proxyUrls(url){
   const enc = encodeURIComponent(url);
   const list = [];
   try{
-    const custom = (localStorage.getItem(LS_PROXY) || '').replace(/\/$/, '');
+    const custom = (localStorage.getItem(LS_PROXY) || DEFAULT_PROXY).replace(/\/$/, '');
     if(custom) list.push(custom + '/?url=' + enc);
-  }catch(e){}
+  }catch(e){ list.push(DEFAULT_PROXY + '/?url=' + enc); }
   list.push(
     'https://api.allorigins.win/raw?url=' + enc,
     'https://api.allorigins.win/get?url=' + enc, // 回 JSON {contents: "..."}，下面會解開
@@ -593,6 +599,33 @@ async function oneClickUpdate(){
   }
 }
 
+async function syncToCloud(){
+  const statusEl=document.getElementById('oneClickStatus');
+  const setStatus=(html)=>{ if(statusEl) statusEl.innerHTML=html; };
+  let workerUrl='';
+  try{ workerUrl=(localStorage.getItem(LS_COMMIT)||DEFAULT_COMMIT).replace(/\/$/,''); }catch(e){ workerUrl=DEFAULT_COMMIT; }
+  if(!workerUrl){
+    setStatus('還沒設定寫回雲端 Worker：請先到管理區填「寫回雲端 Worker 網址」（部署方式見 repo 的 worker/commit.js），或直接到 GitHub Actions 按一次 Run workflow——那個方法不用再設任何東西，跑完就會寫回 repo。');
+    return;
+  }
+  const fresh = oneClickListings.slice();
+  if(!fresh.length){
+    setStatus('這台瀏覽器還沒有一鍵更新抓到的新貼文，請先按「一鍵更新」，抓到新的再按「同步到雲端」。');
+    return;
+  }
+  setStatus('正在把 ' + fresh.length + ' 筆新貼文寫回雲端 repo…');
+  try{
+    const r=await fetch(workerUrl, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({listings: fresh})});
+    const t=await r.text();
+    let j=null; try{ j=JSON.parse(t); }catch(e){}
+    if(!r.ok) throw new Error((j && j.message) || t.slice(0,200) || ('HTTP '+r.status));
+    setStatus(`已同步到雲端：這次新增 ${j.added} 筆，雲端總計 ${j.total} 筆。等 1–2 分鐘 Pages 重新部署後，朋友打開就看得到了。`);
+  }catch(e){
+    setStatus('<span style="color:#b42318; font-weight:700;">同步到雲端失敗：</span>'+esc(e.message)+'。新貼文還在這台瀏覽器裡，沒不見；請檢查 Worker 網址與 Secret 是否設好，或改到 GitHub Actions 手動跑一次。');
+  }
+}
+
+
 // Wire up
 ['fModel','fSource','fYear','fStatus','fSort'].forEach(id=>document.getElementById(id).addEventListener('change', render));
 document.getElementById('btnExportCsv').onclick=()=>{
@@ -606,9 +639,16 @@ document.getElementById('btnSetProxy').onclick=()=>{
   if(v) localStorage.setItem(LS_PROXY, v); else localStorage.removeItem(LS_PROXY);
   alert(v?'已儲存自架代理網址，下次一鍵更新會先走它':'已清除自架代理網址');
 };
-try{ const savedProxy=localStorage.getItem(LS_PROXY); if(savedProxy) document.getElementById('proxyInput').value=savedProxy; }catch(e){}
+try{ document.getElementById('proxyInput').value=localStorage.getItem(LS_PROXY)||DEFAULT_PROXY; }catch(e){}
+document.getElementById('btnSetCommitWorker').onclick=()=>{
+  const v=document.getElementById('commitWorkerInput').value.trim().replace(/\/$/,'');
+  if(v) localStorage.setItem(LS_COMMIT, v); else localStorage.removeItem(LS_COMMIT);
+  alert(v?'已儲存寫回雲端 Worker 網址':'已清除寫回雲端 Worker 網址');
+};
+try{ document.getElementById('commitWorkerInput').value=localStorage.getItem(LS_COMMIT)||DEFAULT_COMMIT; }catch(e){}
 document.getElementById('fKeyword').addEventListener('input', render);
 document.getElementById('btnOneClick').onclick=oneClickUpdate;
+document.getElementById('btnSyncCloud').onclick=syncToCloud;
 document.getElementById('btnManualSync').onclick=()=>{ const el=document.getElementById('syncHelp'); el.style.display = el.style.display==='none'?'block':'none'; };
 document.getElementById('btnUnlock').onclick=unlockAdmin;
 document.getElementById('adminPanel').addEventListener('toggle', e=>{ if(e.target.open && !(localStorage.getItem(LS_PW)||'')){ document.getElementById('pwGate').style.display='none'; document.getElementById('adminBody').style.display='block'; renderAdmin(); } });
