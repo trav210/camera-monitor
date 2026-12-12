@@ -311,25 +311,49 @@ async function runCheck(env) {
   }
   let alertsSent = 0;
   if (alerts.length && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    const batch = alerts.slice(0, 5);
     const lines = ["📷 二手相機好價／降價（" + todayStr + "）"];
-    for (const [, line] of alerts.slice(0, 5)) { lines.push(""); lines.push(line); }
-    if (alerts.length > 5) { lines.push(""); lines.push(`…還有 ${alerts.length - 5} 筆，請開網頁看完整清單：https://trav210.github.io/camera-monitor/`); }
+    for (const [, line] of batch) { lines.push(""); lines.push(line); }
+    if (alerts.length > 5) { lines.push(""); lines.push(`…還有 ${alerts.length - 5} 筆，下一輪檢查會接著推：https://trav210.github.io/camera-monitor/`); }
     const text = lines.join("\n").slice(0, 4000);
     if (await sendTelegram(env, text)) {
-      alertsSent = alerts.length;
-      alerts.forEach(([k]) => seenNotified.add(k));
+      // 只標記實際送出的這批；超過 5 筆的留到下一輪，不會被吞掉
+      alertsSent = batch.length;
+      batch.forEach(([k]) => seenNotified.add(k));
     }
   } else if (alerts.length) {
     console.log("Alerts found but Telegram not configured: " + alerts.length);
   }
 
   // 寫回（有變動才 commit，沒變動不寫，避免空 commit）
+  // 與 Actions 同時寫回會 sha 衝突：失敗時重讀最新版、合併後重試，避免遺失或重複推播
   let committed = false;
   if (env.GITHUB_TOKEN && cur.sha && (added || updated || alertsSent)) {
-    const out = { lastUpdated: new Date().toISOString(), note: cur.data.note || "", listings: merged };
-    committed = await ghPut(env, "data/listings.json", cur.sha, out, `chore: worker 30-min sync (+${added} new, ${updated} updated)`);
+    let listingsData = merged;
+    for (let attempt = 0; attempt < 3 && !committed; attempt++) {
+      const out = { lastUpdated: new Date().toISOString(), note: cur.data.note || "", listings: listingsData };
+      committed = await ghPut(env, "data/listings.json", cur.sha, out, `chore: worker 30-min sync (+${added} new, ${updated} updated)`);
+      if (!committed) {
+        const fresh = await ghGet(env, "data/listings.json");
+        if (!fresh) break;
+        cur = fresh;
+        const byId = {};
+        (fresh.data.listings || []).forEach((l) => { byId[l.id] = l; });
+        listingsData.forEach((l) => { byId[l.id] = l; });
+        listingsData = Object.values(byId).sort((a, b) => (b.postedDate || "").localeCompare(a.postedDate || ""));
+      }
+    }
     if (alertsSent && notifiedCur.sha) {
-      await ghPut(env, "data/notified.json", notifiedCur.sha, { notified: [...seenNotified].sort().slice(-500) }, "chore: worker notified list");
+      let notifiedOk = false;
+      for (let attempt = 0; attempt < 3 && !notifiedOk; attempt++) {
+        notifiedOk = await ghPut(env, "data/notified.json", notifiedCur.sha, { notified: [...seenNotified].sort().slice(-500) }, "chore: worker notified list");
+        if (!notifiedOk) {
+          const freshN = await ghGet(env, "data/notified.json");
+          if (!freshN) break;
+          notifiedCur = freshN;
+          (freshN.data.notified || []).forEach((k) => seenNotified.add(k));
+        }
+      }
     }
   }
   const summary = { ok: true, at: new Date().toISOString(), added, updated, priceDrops: priceDrops.length, alertsFound: alerts.length, alertsSent, committed, total: merged.length };

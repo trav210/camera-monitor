@@ -121,13 +121,14 @@ def main():
 
     # One message per run (max 5 lines, Telegram limit is 1 msg/sec/chat —
     # a single combined message is well within it and less noisy).
+    batch = alerts[:5]
     lines = ["📷 二手相機好價／降價（%s）" % today.isoformat()]
-    for _key, line in alerts[:5]:
+    for _key, line in batch:
         lines.append("")
         lines.append(line)
     if len(alerts) > 5:
         lines.append("")
-        lines.append("…還有 %d 筆，請開網頁看完整清單：https://trav210.github.io/camera-monitor/" % (len(alerts) - 5))
+        lines.append("…還有 %d 筆，下一輪檢查會接著推：https://trav210.github.io/camera-monitor/" % (len(alerts) - 5))
     text = "\n".join(lines)
     if len(text) > 4000:
         text = text[:4000]
@@ -141,11 +142,11 @@ def main():
     if not result.get("ok"):
         print("[notify] ERROR Telegram API returned not ok: " + str(result)[:500], file=sys.stderr)
         return 1
-    seen.update(k for k, _ in alerts)
+    seen.update(k for k, _ in batch)  # 只標記實際送出的這批
     with open(NOTIFIED_FILE, "w", encoding="utf-8") as f:
         json.dump({"notified": sorted(seen)[-500:]}, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    print("[notify] sent %d alert(s)" % len(alerts))
+    print("[notify] sent %d alert(s)" % len(batch))
     return 0
 
 
