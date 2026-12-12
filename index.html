@@ -229,7 +229,7 @@ async function loadData(){
   sources=(so && so.sources && so.sources.length)?so.sources:DEFAULT_SOURCES;
   if(li && Array.isArray(li.listings)){ listings=li.listings; lastUpdated=li.lastUpdated||''; listingsFailed=false; }
   else { listings=[]; lastUpdated=''; listingsFailed=true; }
-  document.getElementById('lastUpdated').textContent = lastUpdated ? fmtTaipei(lastUpdated) : '未知';
+  document.getElementById('lastUpdated').textContent = lastUpdated ? healthTimeText(lastUpdated) : '未知';
   document.getElementById('targetLine').textContent = '目標價：' + effItems().map(i=>`${i.model} ≤ ${i.targetPrice.toLocaleString()}`).join('　·　');
   render(); renderAdmin(); renderStats(); renderHealth();
 }
