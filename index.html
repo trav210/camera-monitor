@@ -105,7 +105,7 @@
       <div><label>排序</label><select id="fSort"><option value="date">最新在前</option><option value="priceAsc">價格低到高</option><option value="priceDesc">價格高到低</option></select></div>
       <div><button id="btnExportCsv" type="button">匯出目前篩選 CSV</button></div>
     </div>
-    <p class="muted">一鍵更新會直接從這個網頁去抓 PTT DC_SALE 與 DCView 二手市場近 7 天的新貼文（不用等每日同步、不用先灌資料），抓到就馬上出現在下面，也會存在這台瀏覽器裡。抓不到時會老實告訴你失敗原因，不會假裝成功。7 天是刻意選的：跟 GitHub Actions 每日同步一樣，只補最近一週，不會每次都把 30 天的重複資料再爬一遍。</p>
+    <p class="muted">一鍵更新會直接從這個網頁去抓 PTT DC_SALE 與 DCView 二手市場近 3 天的新貼文（不用等每日同步、不用先灌資料），抓到就馬上出現在下面，也會存在這台瀏覽器裡。抓不到時會老實告訴你失敗原因，不會假裝成功。3 天是刻意選的：Worker 每 30 分鐘已自動同步，一鍵更新只補最近 3 天就夠，跑得更快，也不會重複爬舊資料。</p>
     <div id="oneClickStatus" class="muted" style="margin:8px 0;"></div>
     <div id="listWrap"><p class="muted">讀取 data/listings.json 中…</p></div>
   </div>
@@ -447,7 +447,7 @@ function parseDcviewPage(html){
 //   3. 每個網址最多試 3 個代理、每個代理 15 秒逾時，失敗才記一次，不重複記。
 // 即便如此，免費代理仍可能整段時間都掛（實測 allorigins 曾連續對 DCView 回 500、
 // 對 PTT 回 522），那時最穩的仍是 GitHub Actions Run workflow（伺服器直抓，不走代理）。
-const LOOKBACK_DAYS = 7;
+const LOOKBACK_DAYS = 3;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 function cutoffStr(days){
   const d = new Date(); d.setDate(d.getDate() - days);
