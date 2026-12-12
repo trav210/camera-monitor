@@ -295,13 +295,14 @@ async function runCheck(env) {
   // 好價 / 降價推播（最近 2 天、未售出、同一台同一價只推一次）
   const alerts = [];
   for (const l of merged) {
-    if ((l.postedDate || "") < alertCutoff) continue;
     if (l.status === "sold") continue;
+    // 降價不論刊登日期都推；新刊登只推最近 2 天，避免舊資料一次湧入
     if (l.priceDrop && typeof l.priceDrop.to === "number") {
       const key = "drop:" + l.id + ":" + l.priceDrop.to;
       if (!seenNotified.has(key)) alerts.push([key, `🔻 降價 ${l.model} ${l.title}：${l.priceDrop.from.toLocaleString()} → ${l.priceDrop.to.toLocaleString()} 元\n${l.url}`]);
       continue;
     }
+    if ((l.postedDate || "") < alertCutoff) continue;
     // 不論價格：最近 2 天的新刊登都推一次（已用舊好價規則推過的不重推）
     const key = "new:" + l.id;
     const goodKey = typeof l.price === "number" ? "good:" + l.id + ":" + l.price : null;
@@ -314,15 +315,18 @@ async function runCheck(env) {
   }
   let alertsSent = 0;
   if (alerts.length && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
-    const batch = alerts.slice(0, 5);
-    const lines = ["📷 二手相機新刊登／降價（" + todayStr + "）"];
-    for (const [, line] of batch) { lines.push(""); lines.push(line); }
-    if (alerts.length > 5) { lines.push(""); lines.push(`…還有 ${alerts.length - 5} 筆，下一輪檢查會接著推：https://trav210.github.io/camera-monitor/`); }
-    const text = lines.join("\n").slice(0, 4000);
-    if (await sendTelegram(env, text)) {
-      // 只標記實際送出的這批；超過 5 筆的留到下一輪，不會被吞掉
-      alertsSent = batch.length;
-      batch.forEach(([k]) => seenNotified.add(k));
+    // 每則訊息最多 5 筆避免太長，但同一次檢查內分批全部送完，不等下一輪
+    for (let i = 0; i < alerts.length; i += 5) {
+      const batch = alerts.slice(i, i + 5);
+      const lines = ["📷 二手相機新刊登／降價（" + todayStr + "）"];
+      for (const [, line] of batch) { lines.push(""); lines.push(line); }
+      const text = lines.join("\n").slice(0, 4000);
+      if (await sendTelegram(env, text)) {
+        alertsSent += batch.length;
+        batch.forEach(([k]) => seenNotified.add(k));
+      } else {
+        break;
+      }
     }
   } else if (alerts.length) {
     console.log("Alerts found but Telegram not configured: " + alerts.length);

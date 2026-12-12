@@ -91,8 +91,6 @@ def main():
     cutoff = (today - datetime.timedelta(days=2)).isoformat()
     alerts = []  # (key, line)
     for l in listings:
-        if (l.get("postedDate") or "") < cutoff:
-            continue
         if l.get("status") == "sold":
             continue
         price = l.get("price")
@@ -105,6 +103,8 @@ def main():
                     format(drop.get("from"), ","), format(drop.get("to"), ","),
                     l.get("url", ""), "")))
             continue
+        if (l.get("postedDate") or "") < cutoff:
+            continue  # 降價不論日期都推（上面已處理）；新刊登只推最近 2 天
         # 不論價格：最近 2 天的新刊登都推一次（已用舊好價規則推過的不重推）
         key = "new:%s" % l["id"]
         good_key = "good:%s:%s" % (l["id"], price) if isinstance(price, int) else None
@@ -121,32 +121,35 @@ def main():
 
     # One message per run (max 5 lines, Telegram limit is 1 msg/sec/chat —
     # a single combined message is well within it and less noisy).
-    batch = alerts[:5]
-    lines = ["📷 二手相機新刊登／降價（%s）" % today.isoformat()]
-    for _key, line in batch:
-        lines.append("")
-        lines.append(line)
-    if len(alerts) > 5:
-        lines.append("")
-        lines.append("…還有 %d 筆，下一輪檢查會接著推：https://trav210.github.io/camera-monitor/" % (len(alerts) - 5))
-    text = "\n".join(lines)
-    if len(text) > 4000:
-        text = text[:4000]
-
     if args.dry_run:
-        print(text)
+        for i in range(0, len(alerts), 5):
+            batch = alerts[i:i + 5]
+            lines = ["📷 二手相機新刊登／降價（%s）" % today.isoformat()]
+            for _key, line in batch:
+                lines.append("")
+                lines.append(line)
+            print("\n".join(lines)[:4000])
         print("[notify] dry-run: %d alert(s) would be sent, not recorded" % len(alerts))
         return 0
 
-    result = send_telegram(token, chat_id, text)
-    if not result.get("ok"):
-        print("[notify] ERROR Telegram API returned not ok: " + str(result)[:500], file=sys.stderr)
-        return 1
-    seen.update(k for k, _ in batch)  # 只標記實際送出的這批
+    sent = 0
+    for i in range(0, len(alerts), 5):
+        batch = alerts[i:i + 5]
+        lines = ["📷 二手相機新刊登／降價（%s）" % today.isoformat()]
+        for _key, line in batch:
+            lines.append("")
+            lines.append(line)
+        text = "\n".join(lines)[:4000]
+        result = send_telegram(token, chat_id, text)
+        if not result.get("ok"):
+            print("[notify] ERROR Telegram API returned not ok: " + str(result)[:500], file=sys.stderr)
+            break
+        seen.update(k for k, _ in batch)  # 只標記實際送出的這批
+        sent += len(batch)
     with open(NOTIFIED_FILE, "w", encoding="utf-8") as f:
         json.dump({"notified": sorted(seen)[-500:]}, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    print("[notify] sent %d alert(s)" % len(batch))
+    print("[notify] sent %d alert(s)" % sent)
     return 0
 
 
