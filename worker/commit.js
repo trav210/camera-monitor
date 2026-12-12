@@ -36,7 +36,59 @@
 const REPO_OWNER = "trav210";
 const REPO_NAME = "camera-monitor";
 const ALLOWED_ORIGIN = "https://trav210.github.io";
-const FILE_PATH = "data/listings.json";
+const LISTINGS_PATH = "data/listings.json";
+const HEALTH_PATH = "data/health.json";
+const NOTIFIED_PATH = "data/notified.json";
+
+function decodeContent(content) {
+  const binary = atob(content.replace(/\s/g, ""));
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function encodeContent(text) {
+  return btoa(unescape(encodeURIComponent(text)));
+}
+async function ghGet(env, path) {
+  const r = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}`, {
+    headers: {
+      Authorization: "Bearer " + env.GITHUB_TOKEN,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "camera-monitor-commit-worker/1.0",
+    },
+  });
+  if (!r.ok) return null;
+  const j = await r.json();
+  return { sha: j.sha, data: JSON.parse(decodeContent(j.content)) };
+}
+async function ghPut(env, path, sha, data, message) {
+  const payload = { message, content: encodeContent(JSON.stringify(data, null, 2) + "\n") };
+  if (sha) payload.sha = sha;
+  const r = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}`, {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + env.GITHUB_TOKEN,
+      Accept: "application/vnd.github+json",
+      "User-Agent": "camera-monitor-commit-worker/1.0",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!r.ok) console.log("GitHub PUT " + path + " HTTP " + r.status + " " + (await r.text()).slice(0, 300));
+  return r.ok;
+}
+function validHealth(h) {
+  if (!h || typeof h !== "object" || Array.isArray(h)) return false;
+  const keys = Object.keys(h);
+  if (keys.length !== 1 || keys[0] !== "facebook") return false;
+  const f = h.facebook;
+  if (!f || typeof f.ok !== "boolean") return false;
+  for (const k of ["lastAttempt", "lastSuccess"]) {
+    if (f[k] !== null && (typeof f[k] !== "string" || isNaN(Date.parse(f[k])))) return false;
+  }
+  if (!Number.isInteger(f.failureCount) || f.failureCount < 0 || f.failureCount > 999) return false;
+  if (f.lastError !== null && (typeof f.lastError !== "string" || f.lastError.length > 300)) return false;
+  return true;
+}
 
 export default {
   async fetch(request, env) {
@@ -46,6 +98,9 @@ export default {
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
     };
+    const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
+      status, headers: { ...cors, "Content-Type": "application/json" },
+    });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method !== "POST") return new Response("Only POST", { status: 405, headers: cors });
     if (origin !== ALLOWED_ORIGIN) return new Response("Origin not allowed", { status: 403, headers: cors });
@@ -54,47 +109,64 @@ export default {
     let body;
     try { body = await request.json(); } catch { return new Response("Bad JSON", { status: 400, headers: cors }); }
     const incoming = Array.isArray(body.listings) ? body.listings : [];
-    if (!incoming.length || incoming.length > 200) {
-      return new Response("listings must be 1-200 items", { status: 400, headers: cors });
-    }
-    // 只接受看起來像刊登的資料，避免亂寫
+    const hasHealth = body.health !== undefined;
+    const notifiedKeys = Array.isArray(body.notifiedKeys) ? body.notifiedKeys : [];
+    if (!incoming.length && !hasHealth) return new Response("listings or health required", { status: 400, headers: cors });
+    if (incoming.length > 200) return new Response("listings must be at most 200 items", { status: 400, headers: cors });
     for (const l of incoming) {
       if (!l || typeof l.id !== "string" || typeof l.url !== "string" || typeof l.model !== "string") {
         return new Response("Invalid listing", { status: 400, headers: cors });
       }
     }
+    if (hasHealth && !validHealth(body.health)) return new Response("Invalid health", { status: 400, headers: cors });
+    if (notifiedKeys.length > 200 || notifiedKeys.some((k) => typeof k !== "string" || k.length > 300 || !k.startsWith("new:https://"))) {
+      return new Response("Invalid notifiedKeys", { status: 400, headers: cors });
+    }
 
-    const headers = {
-      "Authorization": "Bearer " + env.GITHUB_TOKEN,
-      "Accept": "application/vnd.github+json",
-      "User-Agent": "camera-monitor-commit-worker/1.0",
-    };
-    const api = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`;
-    const curRes = await fetch(api, { headers });
-    if (!curRes.ok) return new Response("Cannot read listings.json: HTTP " + curRes.status, { status: 502, headers: cors });
-    const cur = await curRes.json();
-    // GitHub Contents API 回 base64（可能換行），先清掉再解
-    const curText = atob(cur.content.replace(/\s/g, ""));
-    let curData;
-    try { curData = JSON.parse(curText); } catch { return new Response("Current listings.json is not valid JSON", { status: 502, headers: cors }); }
-    const map = {};
-    (curData.listings || []).forEach(l => { map[l.id] = l; });
-    let added = 0;
-    incoming.forEach(l => { if (!map[l.id]) { map[l.id] = l; added++; } });
-    if (!added) {
-      return new Response(JSON.stringify({ ok: true, added: 0, total: Object.keys(map).length, note: "already up to date" }), { status: 200, headers: { ...cors, "Content-Type": "application/json" } });
+    let added = 0, total = null;
+    if (incoming.length) {
+      let committed = false;
+      for (let attempt = 0; attempt < 3 && !committed; attempt++) {
+        const cur = await ghGet(env, LISTINGS_PATH);
+        if (!cur) return new Response("Cannot read listings.json", { status: 502, headers: cors });
+        const map = {};
+        (cur.data.listings || []).forEach((l) => { map[l.id] = l; });
+        added = 0;
+        incoming.forEach((l) => { if (!map[l.id]) { map[l.id] = l; added++; } });
+        total = Object.keys(map).length;
+        if (!added) { committed = true; break; }
+        const merged = Object.values(map).sort((a, b) => (b.postedDate || "").localeCompare(a.postedDate || ""));
+        total = merged.length;
+        const out = { lastUpdated: new Date().toISOString(), note: cur.data.note || "", listings: merged };
+        committed = await ghPut(env, LISTINGS_PATH, cur.sha, out, "chore: sync listings (" + added + " new)");
+      }
+      if (!committed) return new Response("GitHub commit failed after retries", { status: 502, headers: cors });
     }
-    const merged = Object.values(map).sort((a, b) => (b.postedDate || "").localeCompare(a.postedDate || ""));
-    const out = { lastUpdated: new Date().toISOString(), note: curData.note || "", listings: merged };
-    const content = btoa(unescape(encodeURIComponent(JSON.stringify(out, null, 2) + "\n")));
-    const putRes = await fetch(api, {
-      method: "PUT", headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "chore: sync one-click listings (" + added + " new)", content, sha: cur.sha }),
-    });
-    if (!putRes.ok) {
-      const t = await putRes.text();
-      return new Response("GitHub commit failed: HTTP " + putRes.status + " " + t.slice(0, 300), { status: 502, headers: cors });
+
+    let notifiedWritten = false;
+    if (notifiedKeys.length) {
+      for (let attempt = 0; attempt < 3 && !notifiedWritten; attempt++) {
+        const cur = await ghGet(env, NOTIFIED_PATH);
+        const set = new Set(cur && cur.data && Array.isArray(cur.data.notified) ? cur.data.notified : []);
+        const before = set.size;
+        notifiedKeys.forEach((k) => set.add(k));
+        if (set.size === before) { notifiedWritten = true; break; }
+        notifiedWritten = await ghPut(env, NOTIFIED_PATH, cur ? cur.sha : null,
+          { notified: [...set].sort().slice(-500) }, "chore: mark backfilled listings notified");
+      }
+      if (!notifiedWritten) return json({ ok: false, added, total, notifiedWritten, error: "notified commit failed" }, 502);
     }
-    return new Response(JSON.stringify({ ok: true, added, total: merged.length }), { status: 200, headers: { ...cors, "Content-Type": "application/json" } });
+    let healthWritten = false;
+    if (hasHealth) {
+      for (let attempt = 0; attempt < 3 && !healthWritten; attempt++) {
+        const cur = await ghGet(env, HEALTH_PATH);
+        const health = cur && cur.data && cur.data.sources ? cur.data : { sources: {} };
+        health.sources.facebook = body.health.facebook;
+        health.updatedAt = new Date().toISOString();
+        healthWritten = await ghPut(env, HEALTH_PATH, cur ? cur.sha : null, health, "chore: update facebook health");
+      }
+      if (!healthWritten) return json({ ok: false, added, total, healthWritten, error: "health commit failed" }, 502);
+    }
+    return json({ ok: true, added, total, healthWritten, notifiedWritten });
   },
 };

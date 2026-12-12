@@ -39,6 +39,7 @@ LISTINGS_FILE = BASE / "data" / "listings.json"
 STATS_FILE = BASE / "data" / "stats.json"
 HISTORY_FILE = BASE / "data" / "price-history.json"
 SYNCLOG_FILE = BASE / "data" / "sync-log.json"
+HEALTH_FILE = BASE / "data" / "health.json"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; standalone-camera-monitor/1.0)",
     "Cookie": "over18=1",
@@ -524,7 +525,22 @@ def main():
     with open(SYNCLOG_FILE, "w", encoding="utf-8") as f:
         json.dump(sync_log, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    log("Wrote stats/history/sync-log in " + str(elapsed) + "s")
+    # 健康狀態：Actions 只更新自己的欄位，其他來源由 Worker / FB 排程維護
+    try:
+        health = load_json(HEALTH_FILE)
+        if not isinstance(health, dict) or not isinstance(health.get("sources"), dict):
+            health = {"sources": {}}
+    except Exception:
+        health = {"sources": {}}
+    health["sources"]["actions"] = {
+        "ok": True, "lastAttempt": out["lastUpdated"],
+        "lastSuccess": out["lastUpdated"], "failureCount": 0, "lastError": None,
+    }
+    health["updatedAt"] = out["lastUpdated"]
+    with open(HEALTH_FILE, "w", encoding="utf-8") as f:
+        json.dump(health, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    log("Wrote stats/history/sync-log/health in " + str(elapsed) + "s")
     return 0
 
 

@@ -111,10 +111,12 @@ function extractShutter(body) {
 
 async function scanPTT(cutoffIso, today) {
   const found = {};
+  let fetchOk = false;
   let url = "https://www.ptt.cc/bbs/DC_SALE/index.html";
   for (let page = 0; page < 3; page++) {
     const html = await fetchText(url, { Cookie: "over18=1" });
     if (!html) break;
+    fetchOk = true;
     const re = /<div class="title">\s*<a href="([^"]+)">\s*(.*?)\s*<\/a>/gs;
     let m, oldest = null, anyInWindow = false;
     while ((m = re.exec(html)) !== null) {
@@ -146,8 +148,8 @@ async function scanPTT(cutoffIso, today) {
     const s = extractShutter(body);
     if (s !== null) l.shutter = s;
   }
-  console.log("PTT scan: " + Object.keys(found).length + " in window");
-  return Object.values(found);
+  console.log("PTT scan: " + Object.keys(found).length + " in window, ok=" + fetchOk);
+  return { list: Object.values(found), ok: fetchOk };
 }
 
 function dcviewKeepModel(title, model) {
@@ -177,11 +179,13 @@ function dcviewShutter(title) {
 }
 async function scanDCView(cutoffIso) {
   const found = {};
+  let fetchOk = false;
   for (const model of ["A73", "A7C", "A7R3"]) {
     for (const page of [1, 2]) {
       const url = `http://market.dcview.com/?keyword=${model}&page=${page}`;
       const html = await fetchText(url);
       if (!html) continue;
+      fetchOk = true;
       const seen = new Set();
       const re = /market\.dcview\.com\/post\/(\d+)/g;
       let m;
@@ -212,8 +216,8 @@ async function scanDCView(cutoffIso) {
       }
     }
   }
-  console.log("DCView scan: " + Object.keys(found).length + " in window");
-  return Object.values(found);
+  console.log("DCView scan: " + Object.keys(found).length + " in window, ok=" + fetchOk);
+  return { list: Object.values(found), ok: fetchOk };
 }
 
 async function ghGet(env, path) {
@@ -231,7 +235,7 @@ async function ghPut(env, path, sha, data, message) {
   const r = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}`, {
     method: "PUT",
     headers: { Authorization: "Bearer " + env.GITHUB_TOKEN, Accept: "application/vnd.github+json", "User-Agent": "camera-monitor-worker/1.0", "Content-Type": "application/json" },
-    body: JSON.stringify({ message, content, sha }),
+    body: JSON.stringify(sha ? { message, content, sha } : { message, content }),
     signal: AbortSignal.timeout(15000),
   });
   if (!r.ok) console.log("GitHub PUT " + path + " HTTP " + r.status + " " + (await r.text()).slice(0, 300));
@@ -247,6 +251,55 @@ async function sendTelegram(env, text) {
   const j = await r.json().catch(() => ({}));
   if (!j.ok) console.log("Telegram send failed: " + JSON.stringify(j).slice(0, 300));
   return !!j.ok;
+}
+
+
+async function updateHealth(env, results) {
+  if (!env.GITHUB_TOKEN) return { written: false };
+  const nowIso = new Date().toISOString();
+  const cur = await ghGet(env, "data/health.json");
+  const health = cur && cur.data && cur.data.sources ? cur.data : { sources: {} };
+  const prevUpdated = health.updatedAt ? Date.parse(health.updatedAt) : 0;
+  let statusChanged = !cur;
+  const alerts = [];
+  for (const [key, label] of [["ptt", "PTT"], ["dcview", "DCView"]]) {
+    const prev = health.sources[key] || { ok: null, lastAttempt: null, lastSuccess: null, failureCount: 0, lastError: null };
+    const ok = !!results[key];
+    const prevFailures = prev.failureCount || 0;
+    const next = {
+      ok,
+      lastAttempt: nowIso,
+      lastSuccess: ok ? nowIso : prev.lastSuccess,
+      failureCount: ok ? 0 : prevFailures + 1,
+      lastError: ok ? null : "fetch failed",
+    };
+    if (prev.ok !== ok) statusChanged = true;
+    if (!ok && next.failureCount === 3) alerts.push(`⚠️ 相機監控：${label} 已連續 3 次抓取失敗（約 1.5 小時），其他來源照常。`);
+    if (ok && prevFailures >= 3) alerts.push(`✅ 相機監控：${label} 已恢復抓取。`);
+    health.sources[key] = next;
+  }
+  // Heartbeat at most about hourly, plus immediately on status change,
+  // so health visibility does not create a commit every 30 minutes.
+  const due = statusChanged || (Date.now() - prevUpdated > 50 * 60 * 1000);
+  let written = false;
+  if (due) {
+    health.updatedAt = nowIso;
+    written = await ghPut(env, "data/health.json", cur ? cur.sha : null, health, "chore: update source health");
+    if (!written) {
+      const fresh = await ghGet(env, "data/health.json");
+      if (fresh) {
+        const merged = fresh.data && fresh.data.sources ? fresh.data : { sources: {} };
+        merged.sources.ptt = health.sources.ptt;
+        merged.sources.dcview = health.sources.dcview;
+        merged.updatedAt = nowIso;
+        written = await ghPut(env, "data/health.json", fresh.sha, merged, "chore: update source health");
+      }
+    }
+  }
+  if (alerts.length && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    for (const text of alerts) await sendTelegram(env, text);
+  }
+  return { written, pttOk: !!results.ptt, dcviewOk: !!results.dcview };
 }
 
 async function runCheck(env) {
@@ -271,7 +324,9 @@ async function runCheck(env) {
   (cur.data.listings || []).forEach((l) => { existing[l.id] = l; });
   const seenNotified = new Set((notifiedCur.data.notified || []));
 
-  const found = [...(await scanPTT(cutoff, todayStr)), ...(await scanDCView(cutoff))];
+  const pttScan = await scanPTT(cutoff, todayStr);
+  const dcviewScan = await scanDCView(cutoff);
+  const found = [...pttScan.list, ...dcviewScan.list];
   let added = 0, updated = 0;
   const priceDrops = [];
   for (const cand of found) {
@@ -363,7 +418,8 @@ async function runCheck(env) {
       }
     }
   }
-  const summary = { ok: true, at: new Date().toISOString(), added, updated, priceDrops: priceDrops.length, alertsFound: alerts.length, alertsSent, committed, total: merged.length };
+  const health = await updateHealth(env, { ptt: pttScan.ok, dcview: dcviewScan.ok });
+  const summary = { ok: true, at: new Date().toISOString(), added, updated, priceDrops: priceDrops.length, alertsFound: alerts.length, alertsSent, committed, total: merged.length, health };
   console.log(JSON.stringify(summary));
   return summary;
 }

@@ -52,6 +52,7 @@
   <h1>二手相機新貼文監控 — 獨立版</h1>
   <p>追蹤二手 Sony A73、A7C（一代）、A7R3。來源：PTT DC_SALE、DCView、兩個公開 FB 社團。不用 Muse 也能跑，每日 09:30（台北）由 GitHub Actions 自動同步。</p>
   <p>上次同步：<span id="lastUpdated">讀取中…</span>　·　<span id="countLine"></span></p>
+  <p id="healthLine" class="muted">來源健康狀態讀取中…</p>
 </header>
 
 <main>
@@ -186,7 +187,7 @@ const LS_ITEMS='cammon_items', LS_SOURCES='cammon_sources', LS_MANUAL='cammon_ma
 let statsData=null, historyData=[], syncLog=null;
 const DEFAULT_ITEMS=[{"id":"a73","keywords":["A73","A7M3"],"model":"A73","notes":"風景＋人像主力首選。","targetPrice":22000},{"id":"a7c","keywords":["A7C"],"model":"A7C","notes":"一代 A7C。","targetPrice":28000},{"id":"a7r3","keywords":["A7R3","A7RM3"],"model":"A7R3","notes":"風景比重高、常大幅裁切或印大圖時才考慮。","targetPrice":30000}];
 const DEFAULT_SOURCES=[{"id":"ptt","name":"PTT DC_SALE","type":"ptt","url":"https://www.ptt.cc/bbs/DC_SALE/index.html","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":true,"note":""},{"id":"dcview","name":"DCView 二手市場","type":"dcview","url":"https://www.dcview.com","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":true,"note":""},{"id":"fb1","name":"FB 社團 1","type":"facebook","url":"https://www.facebook.com/groups/286832383736219","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":false,"note":"需登入／手動"},{"id":"fb2","name":"FB 社團 2","type":"facebook","url":"https://www.facebook.com/groups/748048075838626","keywords":["A73","A7C","A7R3"],"enabled":true,"autoFetch":false,"note":"需登入／手動"}];
-let items=[], sources=[], listings=[], lastUpdated='', listingsFailed=false;
+let items=[], sources=[], listings=[], lastUpdated='', listingsFailed=false, healthData=null;
 let localItems=null, localSources=null, manualListings=[], oneClickListings=[];
 
 function loadLocal(){
@@ -211,15 +212,16 @@ async function fetchJsonOrNull(path){
 
 async function loadData(){
   loadLocal();
-  const [it, so, li, st, hi, sy] = await Promise.all([
+  const [it, so, li, st, hi, sy, he] = await Promise.all([
     fetchJsonOrNull('data/items.json'),
     fetchJsonOrNull('data/sources.json'),
     fetchJsonOrNull('data/listings.json'),
     fetchJsonOrNull('data/stats.json'),
     fetchJsonOrNull('data/price-history.json'),
     fetchJsonOrNull('data/sync-log.json'),
+    fetchJsonOrNull('data/health.json'),
   ]);
-  statsData = st; historyData = (hi && hi.history) || []; syncLog = sy;
+  statsData = st; historyData = (hi && hi.history) || []; syncLog = sy; healthData = he;
   applyUrlParams();
   // 頁面不依賴預灌資料：三個檔案任一個讀不到，都用內建預設值／空清單繼續跑，絕不停在「讀取中…」。
   items=(it && it.items && it.items.length)?it.items:DEFAULT_ITEMS;
@@ -228,7 +230,29 @@ async function loadData(){
   else { listings=[]; lastUpdated=''; listingsFailed=true; }
   document.getElementById('lastUpdated').textContent = lastUpdated || '未知';
   document.getElementById('targetLine').textContent = '目標價：' + effItems().map(i=>`${i.model} ≤ ${i.targetPrice.toLocaleString()}`).join('　·　');
-  render(); renderAdmin(); renderStats();
+  render(); renderAdmin(); renderStats(); renderHealth();
+}
+
+function healthTimeText(iso){
+  if(!iso) return '尚無紀錄';
+  const d=new Date(iso); if(isNaN(d)) return '時間不明';
+  const fmt=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+  return fmt.format(d);
+}
+function renderHealth(){
+  const el=document.getElementById('healthLine'); if(!el) return;
+  if(!healthData || !healthData.sources){ el.innerHTML='<span style="color:#b42318;font-weight:700;">來源健康狀態：尚無資料</span>'; return; }
+  const defs=[['ptt','PTT',75,150],['dcview','DCView',75,150],['facebook','FB 社團',75,150],['actions','Actions 每日同步',1800,3240]];
+  const parts=defs.map(([key,label,warnMin,badMin])=>{
+    const h=healthData.sources[key]||{};
+    const t=h.lastSuccess?new Date(h.lastSuccess).getTime():null;
+    const ageMin=t?Math.max(0,(Date.now()-t)/60000):Infinity;
+    let color='#137333', mark='正常';
+    if(h.ok===false || ageMin>badMin){ color='#b42318'; mark=h.ok===false?'失敗':'逾時未更新'; }
+    else if(ageMin>warnMin){ color='#b06000'; mark='較久未更新'; }
+    return `<span style="color:${color};font-weight:700;">${label} ${mark}</span> <span class="muted">${healthTimeText(h.lastSuccess)}</span>`;
+  });
+  el.innerHTML='來源健康狀態：'+parts.join('　·　');
 }
 
 function renderStats(){
