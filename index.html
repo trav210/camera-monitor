@@ -118,9 +118,9 @@
       <b>請先了解：</b>這裡的修改會先存到你這台瀏覽器的 localStorage，馬上看得到效果，但<b>只留在這台裝置</b>。要讓所有人看到，請按「匯出設定 JSON」，再把檔案內容分別存回 Repo 的 <code>data/items.json</code> 和 <code>data/sources.json</code> 並 Commit（詳見 README 第 3 節）。瀏覽器沒有後端、沒有 GitHub token，不能直接寫回 Repo。
     </div>
     <div id="pwGate">
-      <label>管理區密碼（可選，預設為空＝不設密碼）</label>
-      <div class="row"><input type="password" id="pwInput" placeholder="如果有設密碼，請先輸入"><button id="btnUnlock" type="button">解鎖管理區</button></div>
-      <p class="muted">密碼只存在你瀏覽器的 localStorage，是防止別人用你的電腦亂改，不是伺服器安全。換一台電腦就擋不住。</p>
+      <label>管理區密碼</label>
+      <div class="row"><input type="password" id="pwInput" placeholder="請輸入管理區密碼" autocomplete="current-password"><button id="btnUnlock" type="button">解鎖管理區</button></div>
+      <p class="muted">管理區已上鎖，輸入密碼才能修改設定。解鎖只保留在目前瀏覽器分頁，關閉分頁後需重新輸入。</p>
     </div>
     <div id="adminBody" style="display:none;">
       <div class="grid2">
@@ -174,8 +174,8 @@
       <div class="row"><input type="url" id="commitWorkerInput" placeholder="例如 https://camera-commit.xxx.workers.dev"><button id="btnSetCommitWorker" type="button">儲存寫回網址</button></div>
       <p class="muted">部署方式見 repo 的 <code>worker/commit.js</code>：需要一組 GitHub Fine-grained Token（只准寫 trav210/camera-monitor 的 Contents），存在 Worker 的 Secret 裡，絕對不要貼在網頁或 repo 裡。設好之後，按「同步到雲端」就會把一鍵更新抓到的新貼文真的寫回 repo，等 1–2 分鐘朋友就看得到了。沒設的話，「同步到雲端」會提示你去 Actions 手動跑一次，那個方法不用再設任何東西。</p>
 
-      <h3>管理區密碼設定</h3>
-      <div class="row"><input type="password" id="newPw" placeholder="新密碼（留空＝取消密碼）"><button id="btnSetPw" type="button">設定／取消密碼</button></div>
+      <h3>管理區密碼</h3>
+      <p class="muted">密碼由站長設定；要更換密碼請聯絡站長更新網頁。</p>
       <button class="danger" id="btnResetLocal" type="button">清除本機管理區修改（回到 Repo 原始設定）</button>
     </div>
   </details>
@@ -184,6 +184,7 @@
 </main>
 
 <script>
+const ADMIN_PW_HASH='7c4db15d177bbaf83dbb39e9e2d6a8b18b89d348ad92b4123ba22f40a54d2ee8';
 const LS_ITEMS='cammon_items', LS_SOURCES='cammon_sources', LS_MANUAL='cammon_manual', LS_PW='cammon_admin_pw', LS_ONECLICK='cammon_oneclick', LS_PROXY='cammon_proxy', LS_COMMIT='cammon_commit_worker';
 let statsData=null, historyData=[], syncLog=null;
 const DEFAULT_ITEMS=[{"id":"a73","keywords":["A73","A7M3"],"model":"A73","notes":"風景＋人像主力首選。","targetPrice":22000},{"id":"a7c","keywords":["A7C"],"model":"A7C","notes":"一代 A7C。","targetPrice":28000},{"id":"a7r3","keywords":["A7R3","A7RM3"],"model":"A7R3","notes":"風景比重高、常大幅裁切或印大圖時才考慮。","targetPrice":30000}];
@@ -360,13 +361,20 @@ function renderAdmin(){
   document.querySelectorAll('[data-del-src]').forEach(b=>b.onclick=()=>{ const arr=effSources().slice(); arr.splice(Number(b.dataset.delSrc),1); localSources=arr; localStorage.setItem(LS_SOURCES, JSON.stringify(arr)); render(); renderAdmin(); });
 }
 
-function unlockAdmin(){
-  const saved=localStorage.getItem(LS_PW)||'';
-  const input=document.getElementById('pwInput').value;
-  if(saved && input!==saved){ alert('密碼不對'); return; }
+async function sha256Hex(text){
+  const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function showAdmin(){
   document.getElementById('pwGate').style.display='none';
   document.getElementById('adminBody').style.display='block';
   renderAdmin();
+}
+async function unlockAdmin(){
+  const input=document.getElementById('pwInput').value;
+  if(await sha256Hex(input)!==ADMIN_PW_HASH){ alert('密碼不對'); return; }
+  try{ sessionStorage.setItem('cammon_admin_unlocked','1'); }catch(e){}
+  showAdmin();
 }
 
 // ---- 一鍵更新：直接從本頁抓 PTT，不靠 GitHub Actions、不靠預灌資料 ----
@@ -683,7 +691,8 @@ document.getElementById('btnOneClick').onclick=oneClickUpdate;
 document.getElementById('btnSyncCloud').onclick=syncToCloud;
 document.getElementById('btnManualSync').onclick=()=>{ const el=document.getElementById('syncHelp'); el.style.display = el.style.display==='none'?'block':'none'; };
 document.getElementById('btnUnlock').onclick=unlockAdmin;
-document.getElementById('adminPanel').addEventListener('toggle', e=>{ if(e.target.open && !(localStorage.getItem(LS_PW)||'')){ document.getElementById('pwGate').style.display='none'; document.getElementById('adminBody').style.display='block'; renderAdmin(); } });
+document.getElementById('adminPanel').addEventListener('toggle', e=>{ if(e.target.open){ let unlocked=false; try{ unlocked=sessionStorage.getItem('cammon_admin_unlocked')==='1'; }catch(err){} if(unlocked) showAdmin(); } });
+document.getElementById('pwInput').addEventListener('keydown', e=>{ if(e.key==='Enter') unlockAdmin(); });
 document.getElementById('btnAddItem').onclick=()=>{
   const model=document.getElementById('newItemModel').value.trim(); if(!model){ alert('請填機型'); return; }
   const arr=effItems().slice(); arr.push({id:model.toLowerCase().replace(/[^a-z0-9]/g,''), model, keywords:document.getElementById('newItemKw').value.split(',').map(s=>s.trim()).filter(Boolean), targetPrice:Number(document.getElementById('newItemTarget').value)||0, notes:document.getElementById('newItemNotes').value.trim()});
@@ -710,7 +719,6 @@ document.getElementById('importFile').addEventListener('change', e=>{
   r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.items){ localItems=d.items; localStorage.setItem(LS_ITEMS, JSON.stringify(d.items)); } if(d.sources){ localSources=d.sources; localStorage.setItem(LS_SOURCES, JSON.stringify(d.sources)); } if(d.manualListings){ manualListings=d.manualListings; localStorage.setItem(LS_MANUAL, JSON.stringify(manualListings)); } render(); renderAdmin(); alert('匯入完成'); }catch(err){ alert('匯入失敗：不是有效的 JSON'); } };
   r.readAsText(f);
 });
-document.getElementById('btnSetPw').onclick=()=>{ const v=document.getElementById('newPw').value; if(v) localStorage.setItem(LS_PW, v); else localStorage.removeItem(LS_PW); alert(v?'密碼已設定（只存在這台瀏覽器）':'密碼已取消'); };
 document.getElementById('btnResetLocal').onclick=()=>{ if(!confirm('確定清除本機管理區修改？')) return; localStorage.removeItem(LS_ITEMS); localStorage.removeItem(LS_SOURCES); localStorage.removeItem(LS_MANUAL); localStorage.removeItem(LS_ONECLICK); localItems=null; localSources=null; manualListings=[]; oneClickListings=[]; render(); renderAdmin(); };
 
 loadData().catch(err=>{ listingsFailed=true; listings=[]; render(); renderAdmin(); });
