@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-12T17:09:14.653Z",
+  "lastUpdated": "2026-12-12T17:38:52.001Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -15,6 +15,20 @@
       "shutter": 1088,
       "location": "台北市",
       "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1178746101211505/#A73",
+      "location": "基隆市",
+      "model": "A73",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；清單另售鏡頭，全部購買 36000",
+      "postedAt": "2026-12-13T01:27:54+08:00",
+      "postedDate": "2026-12-13",
+      "price": 19500,
+      "shutter": null,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "售Sony a73相機、 Sony、TAMRON鏡頭",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1178746101211505/"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1178272427925539/#A7C",
