@@ -96,8 +96,6 @@ def main():
         if l.get("status") == "sold":
             continue
         price = l.get("price")
-        if not isinstance(price, int):
-            continue
         drop = l.get("priceDrop")
         if drop and isinstance(drop, dict):
             key = "drop:%s:%s" % (l["id"], drop.get("to"))
@@ -107,13 +105,15 @@ def main():
                     format(drop.get("from"), ","), format(drop.get("to"), ","),
                     l.get("url", ""), "")))
             continue
-        target = targets.get(l.get("model"))
-        if target and price <= target:
-            key = "good:%s:%s" % (l["id"], price)
-            if key not in seen:
-                alerts.append((key, "💰 好價 %s %s：%s 元（目標 ≤ %s）\n%s" % (
-                    l.get("model"), l.get("title", ""),
-                    format(price, ","), format(target, ","), l.get("url", ""))))
+        # 不論價格：最近 2 天的新刊登都推一次（已用舊好價規則推過的不重推）
+        key = "new:%s" % l["id"]
+        good_key = "good:%s:%s" % (l["id"], price) if isinstance(price, int) else None
+        if key not in seen and not (good_key and good_key in seen):
+            target = targets.get(l.get("model"))
+            price_text = "%s 元" % format(price, ",") if isinstance(price, int) else "價格未標"
+            tag = "💰 好價" if target and isinstance(price, int) and price <= target else "🆕 新刊登"
+            alerts.append((key, "%s %s %s：%s\n%s" % (
+                tag, l.get("model"), l.get("title", ""), price_text, l.get("url", ""))))
 
     if not alerts:
         print("[notify] nothing to notify")
@@ -122,7 +122,7 @@ def main():
     # One message per run (max 5 lines, Telegram limit is 1 msg/sec/chat —
     # a single combined message is well within it and less noisy).
     batch = alerts[:5]
-    lines = ["📷 二手相機好價／降價（%s）" % today.isoformat()]
+    lines = ["📷 二手相機新刊登／降價（%s）" % today.isoformat()]
     for _key, line in batch:
         lines.append("")
         lines.append(line)

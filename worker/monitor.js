@@ -297,22 +297,25 @@ async function runCheck(env) {
   for (const l of merged) {
     if ((l.postedDate || "") < alertCutoff) continue;
     if (l.status === "sold") continue;
-    if (typeof l.price !== "number") continue;
     if (l.priceDrop && typeof l.priceDrop.to === "number") {
       const key = "drop:" + l.id + ":" + l.priceDrop.to;
       if (!seenNotified.has(key)) alerts.push([key, `🔻 降價 ${l.model} ${l.title}：${l.priceDrop.from.toLocaleString()} → ${l.priceDrop.to.toLocaleString()} 元\n${l.url}`]);
       continue;
     }
-    const target = TARGETS[l.model];
-    if (target && l.price <= target) {
-      const key = "good:" + l.id + ":" + l.price;
-      if (!seenNotified.has(key)) alerts.push([key, `💰 好價 ${l.model} ${l.title}：${l.price.toLocaleString()} 元（目標 ≤ ${target.toLocaleString()}）\n${l.url}`]);
+    // 不論價格：最近 2 天的新刊登都推一次（已用舊好價規則推過的不重推）
+    const key = "new:" + l.id;
+    const goodKey = typeof l.price === "number" ? "good:" + l.id + ":" + l.price : null;
+    if (!seenNotified.has(key) && !(goodKey && seenNotified.has(goodKey))) {
+      const target = TARGETS[l.model];
+      const priceText = typeof l.price === "number" ? l.price.toLocaleString() + " 元" : "價格未標";
+      const tag = target && typeof l.price === "number" && l.price <= target ? "💰 好價" : "🆕 新刊登";
+      alerts.push([key, `${tag} ${l.model} ${l.title}：${priceText}\n${l.url}`]);
     }
   }
   let alertsSent = 0;
   if (alerts.length && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
     const batch = alerts.slice(0, 5);
-    const lines = ["📷 二手相機好價／降價（" + todayStr + "）"];
+    const lines = ["📷 二手相機新刊登／降價（" + todayStr + "）"];
     for (const [, line] of batch) { lines.push(""); lines.push(line); }
     if (alerts.length > 5) { lines.push(""); lines.push(`…還有 ${alerts.length - 5} 筆，下一輪檢查會接著推：https://trav210.github.io/camera-monitor/`); }
     const text = lines.join("\n").slice(0, 4000);
