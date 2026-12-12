@@ -15,11 +15,11 @@
       "lastError": "fetch failed"
     },
     "facebook": {
+      "ok": true,
+      "lastAttempt": "2026-12-12T20:38:24+08:00",
+      "lastSuccess": "2026-12-12T20:09:11+08:00",
       "failureCount": 0,
-      "lastAttempt": "2026-12-12T19:38:27+08:00",
-      "lastError": null,
-      "lastSuccess": "2026-12-12T19:38:27+08:00",
-      "ok": true
+      "lastError": null
     },
     "ptt": {
       "ok": true,
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-12T12:31:04.022Z"
+  "updatedAt": "2026-12-12T12:38:25.833Z"
 }
