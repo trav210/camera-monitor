@@ -282,9 +282,9 @@ async function updateHealth(env, results) {
     if (ok && prevFailures >= 3) alerts.push(`✅ 相機監控：${label} 已恢復抓取。`);
     health.sources[key] = next;
   }
-  // Heartbeat at most about hourly, plus immediately on status change,
-  // so health visibility does not create a commit every 30 minutes.
-  const due = statusChanged || (Date.now() - prevUpdated > 50 * 60 * 1000);
+  // Write health on every 30-minute scan so the page timestamp always
+  // matches the latest scan (Pei's choice, 2026-12-12).
+  const due = true;
   let written = false;
   if (due) {
     health.updatedAt = nowIso;

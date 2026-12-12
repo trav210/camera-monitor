@@ -259,7 +259,7 @@ function renderHealth(){
     else if(ageMin>warnMin){ color='#b06000'; mark='較久未更新'; }
     return `<span style="color:${color};font-weight:700;">${label} ${mark}</span> <span class="muted">${healthTimeText(h.lastSuccess)}</span>`;
   });
-  el.innerHTML='來源健康狀態（每 30 分鐘掃描，健康時間約每小時更新）：'+parts.join('　·　');
+  el.innerHTML='來源健康狀態（每 30 分鐘掃描並更新）：'+parts.join('　·　');
 }
 
 function renderStats(){
