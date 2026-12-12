@@ -50,7 +50,7 @@
 <body>
 <header>
   <h1>二手相機新貼文監控 — 獨立版</h1>
-  <p>追蹤二手 Sony A73、A7C（一代）、A7R3。來源：PTT DC_SALE、DCView、兩個公開 FB 社團。不用 Muse 也能跑，每日 09:30（台北）由 GitHub Actions 自動同步。</p>
+  <p>追蹤二手 Sony A73、A7C（一代）、A7R3。來源：PTT DC_SALE、DCView、三個公開 FB 社團。不用 Muse 也能跑，每日 09:30（台北）由 GitHub Actions 自動同步。</p>
   <p>上次同步：<span id="lastUpdated">讀取中…</span>　·　<span id="countLine"></span></p>
   <p id="healthLine" class="muted">來源健康狀態讀取中…</p>
 </header>
@@ -59,7 +59,7 @@
   <div class="card">
     <div class="filters">
       <div><label>機型</label><select id="fModel"><option value="">全部</option><option>A73</option><option>A7C</option><option>A7R3</option></select></div>
-      <div><label>來源</label><select id="fSource"><option value="">全部</option><option value="ptt">PTT DC_SALE</option><option value="dcview">DCView</option><option value="fb1">FB 社團 1</option><option value="fb2">FB 社團 2</option><option value="manual">手動新增</option></select></div>
+      <div><label>來源</label><select id="fSource"><option value="">全部</option><option value="ptt">PTT DC_SALE</option><option value="dcview">DCView</option><option value="facebook">FB 社團</option><option value="fb1">FB 社團 1</option><option value="fb2">FB 社團 2</option><option value="manual">手動新增</option></select></div>
       <div><label>年份</label><select id="fYear"><option value="">全部</option><option>2026</option><option>2025</option><option>2024</option></select></div>
       <div><label>狀態</label><select id="fStatus"><option value="">全部</option><option value="for_sale">在售</option><option value="sold">已售出</option></select></div>
       <div><label>關鍵字搜尋</label><input type="text" id="fKeyword" placeholder="例如：快門、盒單、台中"></div>
@@ -86,6 +86,7 @@
     <a href="https://www.dcview.com" target="_blank" rel="noopener">DCView</a>
     <a href="https://www.facebook.com/groups/286832383736219" target="_blank" rel="noopener">FB 社團 1</a>
     <a href="https://www.facebook.com/groups/748048075838626" target="_blank" rel="noopener">FB 社團 2</a>
+    <a href="https://www.facebook.com/groups/485331098262804" target="_blank" rel="noopener">FB 社團 3（DVW）</a>
   </div>
 
   <div class="card" id="statsCard" style="display:none;">
@@ -150,7 +151,7 @@
       <h3>手動新增刊登（FB 看到的新貼文用這個補）</h3>
       <div class="row">
         <select id="manModel"><option>A73</option><option>A7C</option><option>A7R3</option></select>
-        <select id="manSource"><option value="manual">手動</option><option value="fb1">FB 社團 1</option><option value="fb2">FB 社團 2</option><option value="ptt">PTT</option><option value="dcview">DCView</option></select>
+        <select id="manSource"><option value="manual">手動</option><option value="facebook">FB 社團</option><option value="fb1">FB 社團 1</option><option value="fb2">FB 社團 2</option><option value="ptt">PTT</option><option value="dcview">DCView</option></select>
         <input type="date" id="manDate">
       </div>
       <div class="row"><input type="text" id="manTitle" placeholder="標題"><input type="number" id="manPrice" placeholder="價格（可空）"></div>
