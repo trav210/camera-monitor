@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-12T13:29:42.907Z",
+  "lastUpdated": "2026-12-12T15:08:49.026Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -40,6 +40,19 @@
       "shutter": 80000,
       "location": "台中烏日",
       "notes": "FB 社團：DVW影視二手器材交易中心；原廠盒裝與保證書、2顆原廠電池＋原廠充電器，缺前蓋與電池蓋，已過保，只面交"
+    },
+    {
+      "id": "https://facebook.com/groups/485331098262804/permalink/29075078968861302/#A7C",
+      "model": "A7C",
+      "title": "1.SONY A7C 機身 $23500",
+      "price": 23500,
+      "postedDate": "2026-12-12",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/485331098262804/permalink/29075078968861302/",
+      "status": "for_sale",
+      "shutter": 14774,
+      "location": "台中",
+      "notes": "FB 社團：DVW影視二手器材交易中心；機身+鏡頭合售 $35000、全部 $38500，合售優先"
     },
     {
       "id": "http://market.dcview.com/post/533195",
