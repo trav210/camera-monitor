@@ -50,7 +50,7 @@
 <body>
 <header>
   <h1>二手相機新貼文監控 — 獨立版</h1>
-  <p>追蹤二手 Sony A73、A7C（一代）、A7R3。來源：PTT DC_SALE、DCView、三個公開 FB 社團。不用 Muse 也能跑，每日 09:30（台北）由 GitHub Actions 自動同步。</p>
+  <p>追蹤二手 Sony A73、A7C（一代）、A7R3。來源：PTT DC_SALE、DCView、三個公開 FB 社團。PTT／DCView 由 Cloudflare 每 30 分鐘掃描、FB 社團由 Muse 每 30 分鐘檢查，每日 09:30（台北）另有 GitHub Actions 備援同步。</p>
   <p>上次同步：<span id="lastUpdated">讀取中…</span>　·　<span id="countLine"></span></p>
   <p id="healthLine" class="muted">來源健康狀態讀取中…</p>
 </header>
@@ -229,7 +229,7 @@ async function loadData(){
   sources=(so && so.sources && so.sources.length)?so.sources:DEFAULT_SOURCES;
   if(li && Array.isArray(li.listings)){ listings=li.listings; lastUpdated=li.lastUpdated||''; listingsFailed=false; }
   else { listings=[]; lastUpdated=''; listingsFailed=true; }
-  document.getElementById('lastUpdated').textContent = lastUpdated || '未知';
+  document.getElementById('lastUpdated').textContent = lastUpdated ? fmtTaipei(lastUpdated) : '未知';
   document.getElementById('targetLine').textContent = '目標價：' + effItems().map(i=>`${i.model} ≤ ${i.targetPrice.toLocaleString()}`).join('　·　');
   render(); renderAdmin(); renderStats(); renderHealth();
 }
@@ -259,7 +259,7 @@ function renderHealth(){
     else if(ageMin>warnMin){ color='#b06000'; mark='較久未更新'; }
     return `<span style="color:${color};font-weight:700;">${label} ${mark}</span> <span class="muted">${healthTimeText(h.lastSuccess)}</span>`;
   });
-  el.innerHTML='來源健康狀態：'+parts.join('　·　');
+  el.innerHTML='來源健康狀態（每 30 分鐘掃描，健康時間約每小時更新）：'+parts.join('　·　');
 }
 
 function renderStats(){
