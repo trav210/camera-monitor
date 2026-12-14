@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-14T09:30:58.196Z",
+  "lastUpdated": "2026-12-14T09:38:53.772Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -71,6 +71,34 @@
       "shutter": null,
       "location": "新北市",
       "notes": "Kit/合售價（價格為刊登所列合售價）"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1180411681044947/#A73",
+      "model": "A73",
+      "title": "95%新・香港行貨齊盒有正單 — Sony A7 III (A7M3) 1號機 全片幅無反機身（快門 22,311・淨機套裝）",
+      "price": null,
+      "postedDate": "2026-12-14",
+      "postedAt": "2026-12-14T17:02:15+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1180411681044947/",
+      "status": "for_sale",
+      "shutter": 22311,
+      "location": "香港",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；港幣 HK$5,300（香港面交，價格欄留空避免誤作台幣）"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1180413904378058/#A73",
+      "model": "A73",
+      "title": "95%新・香港行貨齊盒有正單 — Sony A7 III (A7M3) 2號機 全片幅無反機身（快門 30,920）",
+      "price": null,
+      "postedDate": "2026-12-14",
+      "postedAt": "2026-12-14T17:04:53+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1180413904378058/",
+      "status": "for_sale",
+      "shutter": 30920,
+      "location": "香港",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；港幣 HK$5,150（香港面交，價格欄留空避免誤作台幣）"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1178746101211505/#A73",
