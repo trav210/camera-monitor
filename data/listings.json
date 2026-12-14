@@ -1,7 +1,35 @@
 {
-  "lastUpdated": "2026-12-14T13:08:34.521Z",
+  "lastUpdated": "2026-12-14T13:08:48.269Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1180610177691764/#A7C",
+      "location": "高雄市",
+      "model": "A7C",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台",
+      "postedAt": "2026-12-14T20:49:18+08:00",
+      "postedDate": "2026-12-14",
+      "price": 22000,
+      "shutter": null,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "售SONY A7C 機身 公司貨過保 盒單完整",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1180610177691764/"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2137668386876581/#A7C",
+      "location": "高雄市",
+      "model": "A7C",
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台",
+      "postedAt": "2026-12-14T20:47:28+08:00",
+      "postedDate": "2026-12-14",
+      "price": 22000,
+      "shutter": null,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "售SONY A7C 機身 公司貨過保 盒單完整",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2137668386876581/"
+    },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1180413904378058/#A73",
       "model": "A73",
@@ -99,34 +127,6 @@
       "shutter": null,
       "location": "新北市",
       "notes": "Kit/合售價（價格為刊登所列合售價）"
-    },
-    {
-      "id": "https://facebook.com/groups/286832383736219/permalink/1180610177691764/#A7C",
-      "location": "高雄市",
-      "model": "A7C",
-      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台",
-      "postedAt": "2026-12-14T20:49:18+08:00",
-      "postedDate": "2026-12-14",
-      "price": 22000,
-      "shutter": null,
-      "source": "facebook",
-      "status": "for_sale",
-      "title": "售SONY A7C 機身 公司貨過保 盒單完整",
-      "url": "https://facebook.com/groups/286832383736219/permalink/1180610177691764/"
-    },
-    {
-      "id": "https://facebook.com/groups/748048075838626/permalink/2137668386876581/#A7C",
-      "location": "高雄市",
-      "model": "A7C",
-      "notes": "FB 社團：二手相機鏡頭買賣交易平台",
-      "postedAt": "2026-12-14T20:47:28+08:00",
-      "postedDate": "2026-12-14",
-      "price": 22000,
-      "shutter": null,
-      "source": "facebook",
-      "status": "for_sale",
-      "title": "售SONY A7C 機身 公司貨過保 盒單完整",
-      "url": "https://facebook.com/groups/748048075838626/permalink/2137668386876581/"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1178746101211505/#A73",
