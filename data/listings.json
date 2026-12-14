@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-14T13:08:48.269Z",
+  "lastUpdated": "2026-12-14T13:38:59.911Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -127,6 +127,62 @@
       "shutter": null,
       "location": "新北市",
       "notes": "Kit/合售價（價格為刊登所列合售價）"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1180623047690477/#A73",
+      "model": "A73",
+      "title": "Sony A73 單機身 公司貨 快門57xx（多機型清單）",
+      "price": 24000,
+      "postedDate": "2026-12-14",
+      "postedAt": "2026-12-14T21:02:01+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1180623047690477/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": null,
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；多機型合售清單第03項，快門57xx"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1180623047690477/#A7C",
+      "model": "A7C",
+      "title": "Sony A7C 單機身 黑色 公司貨 快門28xxx（多機型清單）",
+      "price": 25800,
+      "postedDate": "2026-12-14",
+      "postedAt": "2026-12-14T21:02:01+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1180623047690477/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": null,
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；多機型合售清單第04項，快門28xxx"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2137682826875137/#A73",
+      "model": "A73",
+      "title": "Sony A73 單機身 公司貨 快門57xx（多機型清單）",
+      "price": 24000,
+      "postedDate": "2026-12-14",
+      "postedAt": "2026-12-14T21:02:01+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2137682826875137/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": null,
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台；多機型合售清單第03項，快門57xx"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2137682826875137/#A7C",
+      "model": "A7C",
+      "title": "Sony A7C 單機身 黑色 公司貨 快門28xxx（多機型清單）",
+      "price": 25800,
+      "postedDate": "2026-12-14",
+      "postedAt": "2026-12-14T21:02:01+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2137682826875137/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": null,
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台；多機型合售清單第04項，快門28xxx"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1178746101211505/#A73",
