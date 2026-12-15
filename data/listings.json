@@ -1,21 +1,7 @@
 {
-  "lastUpdated": "2026-12-15T05:09:17.337Z",
+  "lastUpdated": "2026-12-15T05:09:28.878Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
-    {
-      "id": "https://facebook.com/groups/286832383736219/permalink/1180800087672773/#A73",
-      "model": "A73",
-      "title": "【售】SONY A73",
-      "price": 22500,
-      "postedDate": "2026-12-15",
-      "postedAt": "2026-12-15T00:12:02+08:00",
-      "source": "facebook",
-      "url": "https://facebook.com/groups/286832383736219/permalink/1180800087672773/",
-      "status": "for_sale",
-      "shutter": 50000,
-      "location": "台北市",
-      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台"
-    },
     {
       "id": "https://facebook.com/groups/485331098262804/permalink/29102589719443560/#A7C",
       "model": "A7C",
@@ -29,6 +15,20 @@
       "shutter": 23005,
       "location": "新竹／台中",
       "notes": "FB 社團：DVW影視二手器材交易中心"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1180800087672773/#A73",
+      "model": "A73",
+      "title": "【售】SONY A73",
+      "price": 22500,
+      "postedDate": "2026-12-15",
+      "postedAt": "2026-12-15T00:12:02+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1180800087672773/",
+      "status": "for_sale",
+      "shutter": 50000,
+      "location": "台北市",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台"
     },
     {
       "id": "https://facebook.com/groups/748048075838626/permalink/2137736320203121/#A7R3",
