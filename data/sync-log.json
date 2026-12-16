@@ -1,11 +1,11 @@
 {
-  "lastRun": "2026-12-16T04:41:27.563516+08:00",
+  "lastRun": "2026-12-16T20:43:25.665061+08:00",
   "days": 7,
-  "durationSec": 39.4,
+  "durationSec": 37.6,
   "added": 0,
   "updated": 0,
   "priceDrops": [],
-  "total": 174,
+  "total": 176,
   "sources": {
     "ptt": {
       "enabled": true
