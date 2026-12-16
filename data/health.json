@@ -15,11 +15,11 @@
       "lastError": null
     },
     "facebook": {
-      "ok": false,
-      "lastAttempt": "2026-12-16T09:09:40+08:00",
+      "ok": true,
+      "lastAttempt": "2026-12-16T09:10:19+08:00",
       "lastSuccess": "2026-12-16T08:38:34+08:00",
-      "failureCount": 1,
-      "lastError": "ingest: commit added but monitor trigger RemoteDisconnected, Telegram unconfirmed"
+      "failureCount": 0,
+      "lastError": null
     },
     "ptt": {
       "ok": true,
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-16T01:09:42.139Z"
+  "updatedAt": "2026-12-16T01:10:21.192Z"
 }
