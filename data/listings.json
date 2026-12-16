@@ -1,7 +1,19 @@
 {
-  "lastUpdated": "2026-12-16T04:41:27.563516+08:00",
+  "lastUpdated": "2026-12-16T01:09:11.442Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1182263170859798/#A73",
+      "model": "A73",
+      "title": "Sony A73 / A7III 機身",
+      "price": null,
+      "postedDate": "2026-12-16",
+      "postedAt": "2026-12-16T08:55:01+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1182263170859798/",
+      "status": "for_sale",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；原文標 NT$32,000，並提及 Tamron 28-75 F2.8 G2 鏡頭，未明分機身單售或合售價；快門數少於 2 萬"
+    },
     {
       "id": "https://www.ptt.cc/bbs/DC_SALE/M.1797343161.A.53E.html",
       "model": "A7R3",
