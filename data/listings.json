@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-17T13:40:08.768Z",
+  "lastUpdated": "2026-12-17T14:09:43.701Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -81,6 +81,34 @@
       "status": "for_sale",
       "title": "二手相機 Sony A73 / A7III 機身",
       "url": "https://facebook.com/groups/286832383736219/permalink/1183365457416236/"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1183840857368696/#A73",
+      "model": "A73",
+      "title": "【售】Sony A7 III (ILCE-7M3) 單機身 台灣公司貨+贈送TELESIN雙電座充",
+      "price": 20500,
+      "postedDate": "2026-12-17",
+      "postedAt": "2026-12-17T21:45:37+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1183840857368696/",
+      "status": "for_sale",
+      "shutter": 27166,
+      "location": "新北市",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2140863399890413/#A73",
+      "model": "A73",
+      "title": "【售】Sony A7 III (ILCE-7M3) 單機身 台灣公司貨+贈送TELESIN雙電座充",
+      "price": 20500,
+      "postedDate": "2026-12-17",
+      "postedAt": "2026-12-17T21:42:38+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2140863399890413/",
+      "status": "for_sale",
+      "shutter": 27166,
+      "location": "新北市",
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台"
     },
     {
       "id": "https://facebook.com/groups/748048075838626/permalink/2139265690050184/#A73",
