@@ -16,7 +16,7 @@
     },
     "facebook": {
       "ok": false,
-      "lastAttempt": "2026-12-17T11:09:28+08:00",
+      "lastAttempt": "2026-12-17T11:09:29+08:00",
       "lastSuccess": "2026-12-17T10:38:29+08:00",
       "failureCount": 1,
       "lastError": "ingest commit RemoteDisconnected"
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-17T03:09:29.921Z"
+  "updatedAt": "2026-12-17T03:09:31.829Z"
 }
