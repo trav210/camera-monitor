@@ -1,7 +1,31 @@
 {
-  "lastUpdated": "2026-12-16T20:43:25.665061+08:00",
+  "lastUpdated": "2026-12-17T03:09:18.430Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1183365457416236/#A73",
+      "model": "A73",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；合售 Tamron 28-75 F2.8 G2，原文標 NT$32,000 但機身／含鏡頭對應不明確；快門少於2萬",
+      "postedAt": "2026-12-17T10:41:03+08:00",
+      "postedDate": "2026-12-17",
+      "price": null,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "二手相機 Sony A73 / A7III 機身",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1183365457416236/"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2140367589939994/#A73",
+      "model": "A73",
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台；合售 Tamron 28-75 F2.8 G2，原文標 NT$32,000 但機身／含鏡頭對應不明確；快門少於2萬",
+      "postedAt": "2026-12-17T10:41:13+08:00",
+      "postedDate": "2026-12-17",
+      "price": null,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "二手相機 Sony A73 / A7III 機身",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2140367589939994/"
+    },
     {
       "id": "https://facebook.com/groups/748048075838626/permalink/2139265690050184/#A73",
       "model": "A73",
