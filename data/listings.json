@@ -1,7 +1,21 @@
 {
-  "lastUpdated": "2026-12-17T14:10:05.506Z",
+  "lastUpdated": "2026-12-17T23:01:04.797Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1797548350.A.6A2.html",
+      "model": "A7C",
+      "title": "[售/雙北]Sony A7C ILCE-7C 數位單眼相機 低快門",
+      "price": 25000,
+      "postedDate": "2026-12-18",
+      "source": "ptt",
+      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1797548350.A.6A2.html",
+      "status": "for_sale",
+      "shutter": 3980,
+      "location": "",
+      "notes": "由 Worker 定時檢查抓取；價格／快門以原文為準。",
+      "postedAt": "2026-12-18T06:59:08+08:00"
+    },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1183840857368696/#A73",
       "model": "A73",
