@@ -16,8 +16,8 @@
     },
     "facebook": {
       "ok": false,
-      "lastAttempt": "2026-12-18T20:38:54+08:00",
-      "lastSuccess": "2026-12-18T20:09:32+08:00",
+      "lastAttempt": "2026-12-18T20:40:04+08:00",
+      "lastSuccess": "2026-12-18T20:09:34+08:00",
       "failureCount": 1,
       "lastError": "ingest RemoteDisconnected"
     },
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-18T12:39:55.191Z"
+  "updatedAt": "2026-12-18T12:40:06.161Z"
 }
