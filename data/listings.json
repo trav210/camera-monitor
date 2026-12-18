@@ -1,7 +1,21 @@
 {
-  "lastUpdated": "2026-12-18T12:39:57.325Z",
+  "lastUpdated": "2026-12-18T15:30:50.674Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1797606590.A.E5D.html",
+      "model": "A7R3",
+      "title": "[賣/]SONY A7R3 FE24-105",
+      "price": null,
+      "postedDate": "2026-12-18",
+      "source": "ptt",
+      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1797606590.A.E5D.html",
+      "status": "for_sale",
+      "shutter": 25720,
+      "location": "",
+      "notes": "由 Worker 定時檢查抓取；價格／快門以原文為準。",
+      "postedAt": "2026-12-18T23:09:48+08:00"
+    },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1184774670608648/#A7C",
       "model": "A7C",
