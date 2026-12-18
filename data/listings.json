@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-17T23:01:04.797Z",
+  "lastUpdated": "2026-12-18T05:31:07.134Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -15,6 +15,20 @@
       "location": "",
       "notes": "由 Worker 定時檢查抓取；價格／快門以原文為準。",
       "postedAt": "2026-12-18T06:59:08+08:00"
+    },
+    {
+      "id": "http://market.dcview.com/post/533545",
+      "model": "A7C",
+      "title": "[新北市] Sony A7C + 2860mm Kit 銀色 公司貨 快門2xx",
+      "price": 29000,
+      "postedDate": "2026-12-18",
+      "postedAt": null,
+      "source": "dcview",
+      "url": "http://market.dcview.com/post/533545",
+      "status": "for_sale",
+      "shutter": null,
+      "location": "新北市",
+      "notes": "快門約 200；Kit/合售價（價格為刊登所列合售價）"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1183840857368696/#A73",
