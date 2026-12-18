@@ -1,7 +1,21 @@
 {
-  "lastUpdated": "2026-12-18T15:30:50.674Z",
+  "lastUpdated": "2026-12-18T17:09:16.242Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1185018013917647/#A7C",
+      "location": "台北市",
+      "model": "A7C",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台",
+      "postedAt": "2026-12-19T00:44:47+08:00",
+      "postedDate": "2026-12-19",
+      "price": 24500,
+      "shutter": 1088,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "SONY A7C 黑色機身 公司貨",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1185018013917647/"
+    },
     {
       "id": "https://www.ptt.cc/bbs/DC_SALE/M.1797606590.A.E5D.html",
       "model": "A7R3",
