@@ -1,8 +1,8 @@
 {
-  "lastUpdated": "2026-12-18T14:57:14.391119+08:00",
+  "lastUpdated": "2026-12-19T14:42:35.943684+08:00",
   "stats": {
     "A73": {
-      "count": 88,
+      "count": 89,
       "priced": 80,
       "sold": 37,
       "median": 22000,
@@ -19,8 +19,8 @@
       }
     },
     "A7C": {
-      "count": 53,
-      "priced": 53,
+      "count": 56,
+      "priced": 56,
       "sold": 12,
       "median": 25000,
       "min": 18000,
@@ -36,7 +36,7 @@
       }
     },
     "A7R3": {
-      "count": 45,
+      "count": 46,
       "priced": 43,
       "sold": 16,
       "median": 26000,
