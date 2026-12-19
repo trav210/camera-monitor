@@ -15,11 +15,11 @@
       "lastError": null
     },
     "facebook": {
-      "ok": false,
-      "lastAttempt": "2026-12-19T16:39:14+08:00",
+      "ok": true,
+      "lastAttempt": "2026-12-19T16:40:17+08:00",
       "lastSuccess": "2026-12-19T16:08:53+08:00",
-      "failureCount": 1,
-      "lastError": "ingest POST 連線中斷（RemoteDisconnected），寫回結果未確認"
+      "failureCount": 0,
+      "lastError": null
     },
     "ptt": {
       "ok": true,
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-19T08:40:08.368Z"
+  "updatedAt": "2026-12-19T08:40:18.659Z"
 }
