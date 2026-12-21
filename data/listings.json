@@ -1,21 +1,7 @@
 {
-  "lastUpdated": "2026-12-21T09:09:14.164Z",
+  "lastUpdated": "2026-12-21T09:09:20.427Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
-    {
-      "id": "https://facebook.com/groups/286832383736219/permalink/1187658783653570/#A73",
-      "model": "A73",
-      "title": "【出售】Sony A7III + Tamron 28-75mm F2.8 整組 NT$31,000",
-      "price": null,
-      "postedDate": "2026-12-21",
-      "postedAt": "2026-12-21T16:58:21+08:00",
-      "source": "facebook",
-      "url": "https://facebook.com/groups/286832383736219/permalink/1187658783653570/",
-      "status": "for_sale",
-      "shutter": 22228,
-      "location": "嘉義市",
-      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；與 Tamron 28-75mm F2.8 合售整組 NT$31,000，未拆分單機價"
-    },
     {
       "id": "https://facebook.com/groups/485331098262804/permalink/29175339628835235/#A73",
       "model": "A73",
@@ -29,6 +15,20 @@
       "shutter": 22228,
       "location": "嘉義市",
       "notes": "FB 社團：DVW影視二手器材交易中心；與 Tamron 28-75mm F2.8 合售整組 NT$31,000，未拆分單機價"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1187658783653570/#A73",
+      "model": "A73",
+      "title": "【出售】Sony A7III + Tamron 28-75mm F2.8 整組 NT$31,000",
+      "price": null,
+      "postedDate": "2026-12-21",
+      "postedAt": "2026-12-21T16:58:21+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1187658783653570/",
+      "status": "for_sale",
+      "shutter": 22228,
+      "location": "嘉義市",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；與 Tamron 28-75mm F2.8 合售整組 NT$31,000，未拆分單機價"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1186557070430408/#A7C",
