@@ -16,8 +16,8 @@
     },
     "facebook": {
       "ok": false,
-      "lastAttempt": "2026-12-21T17:09:47+08:00",
-      "lastSuccess": "2026-12-21T16:39:01+08:00",
+      "lastAttempt": "2026-12-21T17:10:26+08:00",
+      "lastSuccess": "2026-12-21T16:39:05+08:00",
       "failureCount": 1,
       "lastError": "ingest monitor trigger RemoteDisconnected; telegram unconfirmed"
     },
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-21T09:09:48.310Z"
+  "updatedAt": "2026-12-21T09:10:27.620Z"
 }
