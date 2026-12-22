@@ -1,7 +1,21 @@
 {
-  "lastUpdated": "2026-12-22T06:30:46.531Z",
+  "lastUpdated": "2026-12-22T07:00:51.474Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1797921708.A.341.html",
+      "model": "A73",
+      "title": "[ 賣/台南] Sony A7M3 III 公司貨大禮包全配",
+      "price": null,
+      "postedDate": "2026-12-22",
+      "source": "ptt",
+      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1797921708.A.341.html",
+      "status": "for_sale",
+      "shutter": null,
+      "location": "",
+      "notes": "由 Worker 定時檢查抓取；價格／快門以原文為準。",
+      "postedAt": "2026-12-22T14:41:46+08:00"
+    },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1188445210241594/#A73",
       "location": "香港",
