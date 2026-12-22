@@ -1,7 +1,21 @@
 {
-  "lastUpdated": "2026-12-21T15:30:46.754Z",
+  "lastUpdated": "2026-12-22T03:39:05.354Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1188445210241594/#A73",
+      "location": "香港",
+      "model": "A73",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；標價 HK$5,300（港幣，非新台幣）",
+      "postedAt": "2026-12-22T11:29:26+08:00",
+      "postedDate": "2026-12-22",
+      "price": null,
+      "shutter": 22311,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "HK$5,300｜Sony A7 III (A7M3) 1號機 全片幅無反機身・快門僅 22,311・行貨齊盒有正單",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1188445210241594/"
+    },
     {
       "id": "https://www.ptt.cc/bbs/DC_SALE/M.1797866083.A.229.html",
       "model": "A73",
