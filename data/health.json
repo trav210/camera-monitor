@@ -15,11 +15,11 @@
       "lastError": null
     },
     "facebook": {
-      "ok": false,
+      "ok": true,
       "lastAttempt": "2026-12-23T21:39:11+08:00",
       "lastSuccess": "2026-12-23T21:08:50+08:00",
-      "failureCount": 1,
-      "lastError": "ingest commit RemoteDisconnected"
+      "failureCount": 0,
+      "lastError": null
     },
     "ptt": {
       "ok": true,
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-23T13:39:14.882Z"
+  "updatedAt": "2026-12-23T13:39:16.176Z"
 }
