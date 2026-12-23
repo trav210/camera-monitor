@@ -15,11 +15,11 @@
       "lastError": "fetch failed"
     },
     "facebook": {
-      "ok": true,
-      "lastAttempt": "2026-12-23T21:39:47+08:00",
+      "ok": false,
+      "lastAttempt": "2026-12-23T22:08:35+08:00",
       "lastSuccess": "2026-12-23T21:08:52+08:00",
-      "failureCount": 0,
-      "lastError": null
+      "failureCount": 1,
+      "lastError": "ingest RemoteDisconnected"
     },
     "ptt": {
       "ok": true,
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-23T14:01:04.246Z"
+  "updatedAt": "2026-12-23T14:08:37.521Z"
 }
