@@ -1,7 +1,21 @@
 {
-  "lastUpdated": "2026-12-23T13:39:04.124Z",
+  "lastUpdated": "2026-12-23T13:39:42.904Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1189908886761893/#A73",
+      "location": "台中",
+      "model": "A73",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；機身＋Sony Carl Zeiss 24-70mm F4 ZA OSS 合售 NT$33,800（合售價，非單機身價）",
+      "postedAt": "2026-12-23T21:16:30+08:00",
+      "postedDate": "2026-12-23",
+      "price": null,
+      "shutter": 4959,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "Sony a7 III（Sony a7m3）機身＋24-70mm F4 鏡頭合售",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1189908886761893/"
+    },
     {
       "id": "https://facebook.com/groups/485331098262804/permalink/29197117899990741/#A73",
       "location": "台南",
@@ -57,20 +71,6 @@
       "status": "for_sale",
       "title": "售 SONY 單眼相機機身 ILCE-7RM3A A7R3A A7RM3A",
       "url": "https://facebook.com/groups/286832383736219/permalink/1189550820131033/"
-    },
-    {
-      "id": "https://facebook.com/groups/286832383736219/permalink/1189908886761893/#A73",
-      "location": "台中",
-      "model": "A73",
-      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；機身＋Sony Carl Zeiss 24-70mm F4 ZA OSS 合售 NT$33,800（合售價，非單機身價）",
-      "postedAt": "2026-12-23T21:16:30+08:00",
-      "postedDate": "2026-12-23",
-      "price": null,
-      "shutter": 4959,
-      "source": "facebook",
-      "status": "for_sale",
-      "title": "Sony a7 III（Sony a7m3）機身＋24-70mm F4 鏡頭合售",
-      "url": "https://facebook.com/groups/286832383736219/permalink/1189908886761893/"
     },
     {
       "id": "https://www.ptt.cc/bbs/DC_SALE/M.1797921708.A.341.html",
