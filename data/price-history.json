@@ -311,6 +311,30 @@
       "min": 15000,
       "count": 47,
       "priced": 44
+    },
+    {
+      "date": "2026-12-24",
+      "model": "A73",
+      "median": 22000,
+      "min": 13000,
+      "count": 99,
+      "priced": 85
+    },
+    {
+      "date": "2026-12-24",
+      "model": "A7C",
+      "median": 25000,
+      "min": 18000,
+      "count": 63,
+      "priced": 62
+    },
+    {
+      "date": "2026-12-24",
+      "model": "A7R3",
+      "median": 26000,
+      "min": 15000,
+      "count": 47,
+      "priced": 44
     }
   ]
 }
