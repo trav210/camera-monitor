@@ -1,7 +1,35 @@
 {
-  "lastUpdated": "2026-12-24T11:39:26.623Z",
+  "lastUpdated": "2026-12-24T16:38:43.878Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1191134043306044/#A7C",
+      "location": null,
+      "model": "A7C",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；A7C 一代，含 SmallRig 兔籠、原廠電池一顆，盒單都在，南部可面交",
+      "postedAt": "2026-12-25T00:16:42+08:00",
+      "postedDate": "2026-12-25",
+      "price": 25000,
+      "shutter": "3XXXX",
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "Sony A7C",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1191134043306044/"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2148701245773295/#A7C",
+      "location": null,
+      "model": "A7C",
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台；A7C 一代，含 SmallRig 兔籠、原廠電池一顆，盒單都在，南部可面交",
+      "postedAt": "2026-12-25T00:16:42+08:00",
+      "postedDate": "2026-12-25",
+      "price": 25000,
+      "shutter": "3XXXX",
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "Sony A7C",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2148701245773295/"
+    },
     {
       "id": "https://facebook.com/groups/748048075838626/permalink/2148435455799874/#A7C",
       "model": "A7C",
