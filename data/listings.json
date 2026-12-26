@@ -1,21 +1,7 @@
 {
-  "lastUpdated": "2026-12-26T08:10:48.106Z",
+  "lastUpdated": "2026-12-26T08:11:16.715Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
-    {
-      "id": "https://facebook.com/groups/286832383736219/permalink/1192779516474830/#A73",
-      "location": "新竹縣市",
-      "model": "A73",
-      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台",
-      "postedAt": "2026-12-26T13:08:10+08:00",
-      "postedDate": "2026-12-26",
-      "price": 25000,
-      "shutter": "20xxx",
-      "source": "facebook",
-      "status": "for_sale",
-      "title": "【售】Sony A73單機身",
-      "url": "https://facebook.com/groups/286832383736219/permalink/1192779516474830/"
-    },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1192887189797396/#A73",
       "location": "高雄市",
@@ -29,6 +15,20 @@
       "status": "for_sale",
       "title": "【售】Sony A73 ＋ Sigma 24-70mm F2.8 DG DN Art 一代＋配件（整套出售，不拆售）",
       "url": "https://facebook.com/groups/286832383736219/permalink/1192887189797396/"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1192779516474830/#A73",
+      "location": "新竹縣市",
+      "model": "A73",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台",
+      "postedAt": "2026-12-26T13:08:10+08:00",
+      "postedDate": "2026-12-26",
+      "price": 25000,
+      "shutter": "20xxx",
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "【售】Sony A73單機身",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1192779516474830/"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1192104793208969/#A7C",
