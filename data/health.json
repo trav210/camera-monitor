@@ -16,8 +16,8 @@
     },
     "facebook": {
       "ok": true,
-      "lastAttempt": "2026-12-27T13:08:57+08:00",
-      "lastSuccess": "2026-12-27T13:08:53+08:00",
+      "lastAttempt": "2026-12-27T13:38:57+08:00",
+      "lastSuccess": "2026-12-27T13:08:55+08:00",
       "failureCount": 0,
       "lastError": null
     },
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-27T05:30:51.459Z"
+  "updatedAt": "2026-12-27T05:38:59.606Z"
 }
