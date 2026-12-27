@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-27T15:34:44.894743+08:00",
+  "lastUpdated": "2026-12-27T14:08:44.093Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -29,6 +29,19 @@
       "shutter": 5018,
       "location": "台北市",
       "notes": ""
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1194207109665404/#A73",
+      "location": "新北市/台北市",
+      "model": "A73",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；同篇另售唯卓仕 50mm f2、唯卓士 20mm f2.8，分開標價",
+      "postedAt": "2026-12-27T21:47:09+08:00",
+      "postedDate": "2026-12-27",
+      "price": 20000,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "【售】SONY A7³ 公司貨過保盒單全 NT$20,000 新北市/台北市",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1194207109665404/"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1192887189797396/#A73",
