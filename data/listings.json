@@ -1,35 +1,7 @@
 {
-  "lastUpdated": "2026-12-28T12:09:06.488Z",
+  "lastUpdated": "2026-12-28T12:09:16.565Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
-    {
-      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1798443000.A.E47.html",
-      "model": "A7C",
-      "title": "[賣/全省] Sony A7C + Samyang 45mm F1.8",
-      "price": 25000,
-      "postedDate": "2026-12-28",
-      "source": "ptt",
-      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1798443000.A.E47.html",
-      "status": "for_sale",
-      "shutter": 19721,
-      "location": "",
-      "notes": "由 Worker 定時檢查抓取；價格／快門以原文為準。",
-      "postedAt": "2026-12-28T15:29:57+08:00"
-    },
-    {
-      "id": "https://facebook.com/groups/286832383736219/permalink/1194477292971719/#A7C",
-      "model": "A7C",
-      "title": "【售】SONY A7 C (快門24209)",
-      "price": 23000,
-      "postedDate": "2026-12-28",
-      "postedAt": "2026-12-28T03:13:43+08:00",
-      "source": "facebook",
-      "url": "https://facebook.com/groups/286832383736219/permalink/1194477292971719/",
-      "status": "for_sale",
-      "shutter": 24209,
-      "location": "台南市",
-      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台"
-    },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1195118246240957/#A7C",
       "model": "A7C",
@@ -57,6 +29,34 @@
       "shutter": null,
       "location": null,
       "notes": "FB 社團：二手相機鏡頭買賣交易平台；Kit 合售（28-60mm），無盒單、過保，快門2xx"
+    },
+    {
+      "id": "https://www.ptt.cc/bbs/DC_SALE/M.1798443000.A.E47.html",
+      "model": "A7C",
+      "title": "[賣/全省] Sony A7C + Samyang 45mm F1.8",
+      "price": 25000,
+      "postedDate": "2026-12-28",
+      "source": "ptt",
+      "url": "https://www.ptt.cc/bbs/DC_SALE/M.1798443000.A.E47.html",
+      "status": "for_sale",
+      "shutter": 19721,
+      "location": "",
+      "notes": "由 Worker 定時檢查抓取；價格／快門以原文為準。",
+      "postedAt": "2026-12-28T15:29:57+08:00"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1194477292971719/#A7C",
+      "model": "A7C",
+      "title": "【售】SONY A7 C (快門24209)",
+      "price": 23000,
+      "postedDate": "2026-12-28",
+      "postedAt": "2026-12-28T03:13:43+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1194477292971719/",
+      "status": "for_sale",
+      "shutter": 24209,
+      "location": "台南市",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1194207109665404/#A73",
