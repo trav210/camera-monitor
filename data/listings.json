@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-28T16:35:19.542437+08:00",
+  "lastUpdated": "2026-12-28T12:09:06.488Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -29,6 +29,34 @@
       "shutter": 24209,
       "location": "台南市",
       "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1195118246240957/#A7C",
+      "model": "A7C",
+      "title": "Sony A7C + 2860mm Kit 銀色 公司貨 快門2xx",
+      "price": 29000,
+      "postedDate": "2026-12-28",
+      "postedAt": "2026-12-28T19:53:22+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1195118246240957/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": null,
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；Kit 合售（28-60mm），無盒單、過保，快門2xx"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2152637628712990/#A7C",
+      "model": "A7C",
+      "title": "Sony A7C + 2860mm Kit 銀色 公司貨 快門2xx",
+      "price": 29000,
+      "postedDate": "2026-12-28",
+      "postedAt": "2026-12-28T19:53:22+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2152637628712990/",
+      "status": "for_sale",
+      "shutter": null,
+      "location": null,
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台；Kit 合售（28-60mm），無盒單、過保，快門2xx"
     },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1194207109665404/#A73",
