@@ -8,11 +8,11 @@
       "ok": true
     },
     "dcview": {
-      "ok": true,
-      "lastAttempt": "2026-12-29T20:00:51.757Z",
+      "ok": false,
+      "lastAttempt": "2026-12-29T20:31:04.436Z",
       "lastSuccess": "2026-12-29T20:00:51.757Z",
-      "failureCount": 0,
-      "lastError": null
+      "failureCount": 1,
+      "lastError": "fetch failed"
     },
     "facebook": {
       "ok": true,
@@ -23,11 +23,11 @@
     },
     "ptt": {
       "ok": true,
-      "lastAttempt": "2026-12-29T20:00:51.757Z",
-      "lastSuccess": "2026-12-29T20:00:51.757Z",
+      "lastAttempt": "2026-12-29T20:31:04.436Z",
+      "lastSuccess": "2026-12-29T20:31:04.436Z",
       "failureCount": 0,
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-29T20:08:37.815Z"
+  "updatedAt": "2026-12-29T20:31:04.436Z"
 }
