@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-30T14:31:06.621Z",
+  "lastUpdated": "2026-12-30T15:39:23.944Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -14,6 +14,34 @@
       "status": "for_sale",
       "location": "新北市",
       "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；主文售 DJI RS 3 Mini 穩定器，文末另售 Sony A7C 及 Tamron 28-75mm F2.8 鏡頭，可搭配合購，A7C 價格另議"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1197310409355074/#A73",
+      "location": "高雄市",
+      "model": "A73",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；合售 Sigma 24-70mm F2.8 DG DN Art 一代＋配件，合售價 NT$42,000（非機身單價）",
+      "postedAt": "2026-12-30T23:23:04+08:00",
+      "postedDate": "2026-12-30",
+      "price": null,
+      "shutter": 12172,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "【售】Sony A73 ＋ Sigma 24-70mm F2.8 DG DN Art 一代",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1197310409355074/"
+    },
+    {
+      "id": "https://facebook.com/groups/748048075838626/permalink/2154819845161435/#A73",
+      "location": "高雄市",
+      "model": "A73",
+      "notes": "FB 社團：二手相機鏡頭買賣交易平台；合售 Sigma 24-70mm F2.8 DG DN Art 一代＋配件，合售價 NT$42,000（非機身單價）",
+      "postedAt": "2026-12-30T23:23:04+08:00",
+      "postedDate": "2026-12-30",
+      "price": null,
+      "shutter": 12172,
+      "source": "facebook",
+      "status": "for_sale",
+      "title": "【售】Sony A73 ＋ Sigma 24-70mm F2.8 DG DN Art 一代",
+      "url": "https://facebook.com/groups/748048075838626/permalink/2154819845161435/"
     },
     {
       "id": "https://www.ptt.cc/bbs/DC_SALE/M.1798517712.A.7C0.html",
