@@ -1,20 +1,7 @@
 {
-  "lastUpdated": "2026-12-30T15:39:23.944Z",
+  "lastUpdated": "2026-12-30T15:39:43.359Z",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
-    {
-      "id": "https://facebook.com/groups/286832383736219/permalink/1197236386029143/#A7C",
-      "model": "A7C",
-      "title": "另有 Sony A7C 全片幅相機出售，價格另議（主文為 DJI RS 3 Mini 穩定器）",
-      "price": null,
-      "postedDate": "2026-12-30",
-      "postedAt": "2026-12-30T22:03:04+08:00",
-      "source": "facebook",
-      "url": "https://facebook.com/groups/286832383736219/permalink/1197236386029143/",
-      "status": "for_sale",
-      "location": "新北市",
-      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；主文售 DJI RS 3 Mini 穩定器，文末另售 Sony A7C 及 Tamron 28-75mm F2.8 鏡頭，可搭配合購，A7C 價格另議"
-    },
     {
       "id": "https://facebook.com/groups/286832383736219/permalink/1197310409355074/#A73",
       "location": "高雄市",
@@ -42,6 +29,19 @@
       "status": "for_sale",
       "title": "【售】Sony A73 ＋ Sigma 24-70mm F2.8 DG DN Art 一代",
       "url": "https://facebook.com/groups/748048075838626/permalink/2154819845161435/"
+    },
+    {
+      "id": "https://facebook.com/groups/286832383736219/permalink/1197236386029143/#A7C",
+      "model": "A7C",
+      "title": "另有 Sony A7C 全片幅相機出售，價格另議（主文為 DJI RS 3 Mini 穩定器）",
+      "price": null,
+      "postedDate": "2026-12-30",
+      "postedAt": "2026-12-30T22:03:04+08:00",
+      "source": "facebook",
+      "url": "https://facebook.com/groups/286832383736219/permalink/1197236386029143/",
+      "status": "for_sale",
+      "location": "新北市",
+      "notes": "FB 社團：Sony 二手canon Nikon Fuji 相機鏡頭二手買賣平台；主文售 DJI RS 3 Mini 穩定器，文末另售 Sony A7C 及 Tamron 28-75mm F2.8 鏡頭，可搭配合購，A7C 價格另議"
     },
     {
       "id": "https://www.ptt.cc/bbs/DC_SALE/M.1798517712.A.7C0.html",
