@@ -15,11 +15,11 @@
       "lastError": null
     },
     "facebook": {
-      "ok": true,
-      "lastAttempt": "2026-12-30T21:38:54+08:00",
+      "ok": false,
+      "lastAttempt": "2026-12-30T22:10:58+08:00",
       "lastSuccess": "2026-12-30T21:38:49+08:00",
-      "failureCount": 0,
-      "lastError": null
+      "failureCount": 1,
+      "lastError": "ingest POST camera-commit 連線中斷兩次 RemoteDisconnected"
     },
     "ptt": {
       "ok": true,
@@ -29,5 +29,5 @@
       "lastError": null
     }
   },
-  "updatedAt": "2026-12-30T14:00:51.349Z"
+  "updatedAt": "2026-12-30T14:10:59.576Z"
 }
