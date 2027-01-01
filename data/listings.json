@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-31T16:17:50.838282+08:00",
+  "lastUpdated": "2027-01-01T16:43:49.596357+08:00",
   "note": "近半年 2026-06-11～2026-12-11：PTT DC_SALE + DCView market 直抓（market.dcview.com/?keyword=）。DCView 依機型過濾（A7C 僅一代，排除 A7C2/A7CR；A7R3 排除 A7R4/A7R5），徵求文排除，已成交保留。",
   "listings": [
     {
@@ -163,7 +163,7 @@
       "postedAt": null,
       "source": "dcview",
       "url": "http://market.dcview.com/post/533899",
-      "status": "for_sale",
+      "status": "sold",
       "shutter": 5018,
       "location": "台北市",
       "notes": ""
